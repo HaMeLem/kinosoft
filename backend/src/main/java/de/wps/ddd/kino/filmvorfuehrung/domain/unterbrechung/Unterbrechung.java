@@ -11,7 +11,17 @@ public class Unterbrechung {
     private final Unterbrechungsbeginn unterbrechungsbeginn;
     private Unterbrechungsende unterbrechungsende;
 
-    // Beginnende Unterbrechung speichern
+    // Unterbrechung aus DB laden
+    public Unterbrechung(
+        UnterbrechungId unterbrechungId,
+        Unterbrechungsbeginn unterbrechungsbeginn,
+        Unterbrechungsende unterbrechungsende) {
+            this.unterbrechungId = unterbrechungId;
+            this.unterbrechungsbeginn = unterbrechungsbeginn;
+            this.unterbrechungsende = unterbrechungsende;
+    }
+
+    // Unterbrechungsbeginn
     public Unterbrechung(
         UnterbrechungId unterbrechungId,
         Unterbrechungsbeginn unterbrechungsbeginn) {
@@ -19,7 +29,7 @@ public class Unterbrechung {
             this.unterbrechungsbeginn = unterbrechungsbeginn;
             this.unterbrechungsende = null;
     }
-    
+
     // Beendete Unterbrechung speichern
     public void unterbrechungsendeSpeichern(
         Unterbrechungsende unterbrechungsende) {
