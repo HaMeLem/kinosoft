@@ -2,14 +2,8 @@ package de.wps.ddd.kino.filmvorfuehrung.application;
 
 
 import de.wps.ddd.kino.common.architecture.ApplicationService;
-import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmRepository;
-import de.wps.ddd.kino.filmvorfuehrung.domain.film.Film;
-import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmId;
-import de.wps.ddd.kino.filmvorfuehrung.domain.film.Filmlaufzeit;
-import de.wps.ddd.kino.filmvorfuehrung.domain.film.Filmtitel;
-import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechung;
-import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.UnterbrechungId;
-import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.*;
+import de.wps.ddd.kino.filmvorfuehrung.domain.FilmRepository;
+import de.wps.ddd.kino.filmvorfuehrung.domain.FilmvorfuehrungRepository;
 import de.wps.ddd.kino.wochenplanung.WochenplanDto;
 import de.wps.ddd.kino.wochenplanung.Wochenplanauskunft;
 import lombok.RequiredArgsConstructor;
@@ -17,10 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 @Service("filmvorfuehrungImportiereWochenplanService")
 @ApplicationService
@@ -36,7 +27,7 @@ public class ImportiereWochenplanService {
         WochenplanDto wochenplanDto = wochenplanauskunft.holeWochenplan(jahr, kalenderwoche);
 
         // zuerst Filme über wochenplanDto.vorstellungen() extrahieren und über das FilmRepo abspeichern
-        
+
             List <Film> filme = new ArrayList<>();
                for ( WochenplanDto.FilmDto filmDto : wochenplanDto.filme())
                { 
