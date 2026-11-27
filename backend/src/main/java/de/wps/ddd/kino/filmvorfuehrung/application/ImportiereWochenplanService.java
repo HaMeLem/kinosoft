@@ -2,8 +2,13 @@ package de.wps.ddd.kino.filmvorfuehrung.application;
 
 
 import de.wps.ddd.kino.common.architecture.ApplicationService;
-import de.wps.ddd.kino.filmvorfuehrung.domain.FilmRepository;
+import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmRepository;
 import de.wps.ddd.kino.filmvorfuehrung.domain.FilmvorfuehrungRepository;
+import de.wps.ddd.kino.filmvorfuehrung.domain.film.Film;
+import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmId;
+import de.wps.ddd.kino.filmvorfuehrung.domain.film.Filmlaufzeit;
+import de.wps.ddd.kino.filmvorfuehrung.domain.film.Filmtitel;
+import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.*;
 import de.wps.ddd.kino.wochenplanung.WochenplanDto;
 import de.wps.ddd.kino.wochenplanung.Wochenplanauskunft;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service("filmvorfuehrungImportiereWochenplanService")
 @ApplicationService
@@ -41,9 +48,9 @@ public class ImportiereWochenplanService {
                 .collect(Collectors.toMap(film -> film.getFilmtitel().titel(), Film::getFilmId));
 
         // Alle Filmvorstellungen als eigene fachliche Objekte der Filmvorführung erstellen
+        // hier noch mit Jana abstimmen
         for (WochenplanDto.VorstellungDto vorstellung : wochenplanDto.vorstellungen())
         {
-            // passende FilmId setzen
             FilmId filmId = filmIdsNachTitel.get(vorstellung.filmTitel());
 
             if (filmId == null)
@@ -51,15 +58,16 @@ public class ImportiereWochenplanService {
                         throw new IllegalArgumentException(
                         "Kein importierter Film gefunden: " + vorstellung.filmTitel());
                     }
-            // Erstellen des Filmvorführung-Objektes -> tats. Beginn = null, leere Liste an Unterbrechungen
-            Filmvorfuehrung filmvorfuehrung = new Filmvorfuehrung(
+
+            var filmvorfuehrung = new Filmvorfuehrung(
                     new VorfuehrungId(vorstellung.id()),
                     new GeplanterBeginn(vorstellung.geplanterStart()),
+                    new GeplantesEnde(vorstellung.geplantesEnde()),
                     null,
                     mapSaal(vorstellung.saalName()),
                     Status.GEPLANT,
                     filmId,
-                    new HashMap<UnterbrechungId,Unterbrechung>()//List.of()-> immutable List ergibt das Sinn??
+                    List.of() // immutable List ergibt das Sinn?? noch keine Unterbrechungen
                     );
 
             // Die Filmvorführung zum Speichern weitergeben.
