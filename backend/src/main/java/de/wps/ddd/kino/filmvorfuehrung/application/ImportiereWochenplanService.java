@@ -67,7 +67,7 @@ public class ImportiereWochenplanService {
                     );
 
             // Die Filmvorführung zum Speichern weitergeben.
-            filmvorfuehrungRepository.fuegeVorfuehrungHinzu(filmvorfuehrung);
+            filmvorfuehrungRepository.speichere(filmvorfuehrung);
         }
     }
     /*übersetzt den Saalnamen aus dem Event z.B."kleiner Saal" in
