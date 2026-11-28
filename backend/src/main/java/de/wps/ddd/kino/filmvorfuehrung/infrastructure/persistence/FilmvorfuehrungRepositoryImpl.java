@@ -27,10 +27,12 @@ public class FilmvorfuehrungRepositoryImpl implements FilmvorfuehrungRepository 
                 .map(mapper::toDomain);
     }
 
+    // wird für das initiale Befüllen der DB nach Wochenplan-Import verwendet,
+    // als auch für das Überschreiben von bestehenden Vorführungen
     @Transactional
     @Override
     public void speichere(Filmvorfuehrung filmvorfuehrung) {
-        var filmId = filmvorfuehrung.getFilm().uuid();
+        var filmId = filmvorfuehrung.getFilmId().uuid();
         var film = filmRepository.findById(filmId)
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Film nicht gefunden: " + filmId));
