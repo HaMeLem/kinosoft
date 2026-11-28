@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import de.wps.ddd.kino.common.architecture.ApplicationService;
-import de.wps.ddd.kino.filmvorfuehrung.domain.FilmvorfuehrungRepository;
+import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.FilmvorfuehrungRepository;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechung;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.UnterbrechungId;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechungsende;
