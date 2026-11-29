@@ -4,8 +4,6 @@ import java.util.List;
 import java.util.Optional;
 
 public interface FilmRepository {
-
-
-    List <Film> fuegeFilmeHinzu (List <Film> film);
+    List<Film> fuegeFilmeHinzu(List<Film> filme);
     Optional<Film> hole(FilmId id);
 }
