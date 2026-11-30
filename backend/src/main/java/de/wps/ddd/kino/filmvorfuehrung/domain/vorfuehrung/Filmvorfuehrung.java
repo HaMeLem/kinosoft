@@ -25,7 +25,7 @@ public class Filmvorfuehrung {
     private Status status;
     private final Werbelaufzeit werbelaufzeit = new Werbelaufzeit(15); // Die Werbung dauert immmer 15 Minuten
     private final FilmId filmId;
-    private Map<UnterbrechungId,Unterbrechung> unterbrechungen = new HashMap<>();
+    private Map<UnterbrechungId,Unterbrechung> unterbrechungen;
 
     public Filmvorfuehrung(
         VorfuehrungId id,
@@ -46,18 +46,16 @@ public class Filmvorfuehrung {
     
     public Filmvorfuehrung(
         VorfuehrungId id,
-        TatsaechlicherBeginn tatsaechlicherBeginn,
+        GeplanterBeginn geplanterBeginn,
         Saal saal,
-        Status status,
-        FilmId filmId,
-        Map<UnterbrechungId,Unterbrechung> unterbrechungen){
+        FilmId filmId){
             this.id = id;
-            this.geplanterBeginn = null;
-            this.tatsaechlicherBeginn = tatsaechlicherBeginn;
+            this.geplanterBeginn = geplanterBeginn;
+            this.tatsaechlicherBeginn = null;
             this.saal = saal;
-            this.status = status;
+            this.status = Status.GEPLANT;
             this.filmId = filmId;
-            this.unterbrechungen = unterbrechungen;
+            this.unterbrechungen = null;
     } 
 
     // Fragt Status der Filmvorführung ab
