@@ -7,6 +7,5 @@ public interface FilmRepository {
 
 
     List <Film> fuegeFilmeHinzu (List <Film> film);
-    //perspektivisch hole (über id) ist dann die Standardweise, wie geholt wird
     Optional<Film> hole(FilmId id);
 }
