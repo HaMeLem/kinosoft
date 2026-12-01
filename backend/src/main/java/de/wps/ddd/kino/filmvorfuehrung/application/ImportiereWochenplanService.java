@@ -3,13 +3,11 @@ package de.wps.ddd.kino.filmvorfuehrung.application;
 
 import de.wps.ddd.kino.common.architecture.ApplicationService;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmRepository;
-import de.wps.ddd.kino.filmvorfuehrung.domain.FilmvorfuehrungRepository;
+import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.FilmvorfuehrungRepository;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Film;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmId;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Filmlaufzeit;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Filmtitel;
-import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechung;
-import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.UnterbrechungId;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.*;
 import de.wps.ddd.kino.wochenplanung.WochenplanDto;
 import de.wps.ddd.kino.wochenplanung.Wochenplanauskunft;
@@ -18,7 +16,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -61,15 +58,12 @@ public class ImportiereWochenplanService {
                         throw new IllegalArgumentException(
                         "Kein importierter Film gefunden: " + vorstellung.filmTitel());
                     }
-            // Erstellen des Filmvorführung-Objektes -> tats. Beginn = null, leere Liste an Unterbrechungen
+            // Erstellen des Filmvorführung-Objektes
             Filmvorfuehrung filmvorfuehrung = new Filmvorfuehrung(
                     new VorfuehrungId(vorstellung.id()),
                     new GeplanterBeginn(vorstellung.geplanterStart()),
-                    null,
                     mapSaal(vorstellung.saalName()),
-                    Status.GEPLANT,
-                    filmId,
-                    new HashMap<UnterbrechungId,Unterbrechung>()//List.of()-> immutable List ergibt das Sinn??
+                    filmId
                     );
 
             // Die Filmvorführung zum Speichern weitergeben.
