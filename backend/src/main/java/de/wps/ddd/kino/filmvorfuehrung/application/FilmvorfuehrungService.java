@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import de.wps.ddd.kino.common.architecture.ApplicationService;
-import de.wps.ddd.kino.filmvorfuehrung.domain.FilmvorfuehrungRepository;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Film;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmId;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmRepository;
@@ -15,6 +14,7 @@ import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechung;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.UnterbrechungId;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechungsende;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Filmvorfuehrung;
+import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.FilmvorfuehrungRepository;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.VorfuehrungId;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.FilmvorfuehrungResponseDto;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.UnterbrechungResponseDto;
