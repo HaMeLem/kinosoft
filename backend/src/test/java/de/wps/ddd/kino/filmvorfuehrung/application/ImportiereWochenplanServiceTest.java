@@ -107,7 +107,7 @@ public class ImportiereWochenplanServiceTest {
         // Prüft, ob das Repository genau zweimal (Wochenplan oben mit 2 Beispielen) aufgerufen wurde
         // Die dabei übergebenen Objekte werden abgefangen
         verify(filmvorfuehrungRepository, times(2))
-                .fuegeVorfuehrungHinzu(captor.capture());
+                .speichere(captor.capture());
 
         // Ruft die abgefangenen Filmvorführungen ab
         var gespeicherte = captor.getAllValues();

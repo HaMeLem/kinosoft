@@ -11,7 +11,7 @@ public class Unterbrechung {
     private final Unterbrechungsbeginn unterbrechungsbeginn;
     private Unterbrechungsende unterbrechungsende;
 
-    // Beginnende Unterbrechung speichern
+    // Unterbrechungsbeginn
     public Unterbrechung(
         UnterbrechungId unterbrechungId,
         Unterbrechungsbeginn unterbrechungsbeginn) {
@@ -19,7 +19,17 @@ public class Unterbrechung {
             this.unterbrechungsbeginn = unterbrechungsbeginn;
             this.unterbrechungsende = null;
     }
-    
+
+    // Rekonstruiere eine Unterbrechung mit Beginn und Ende bei Mapping aus der Datenbank
+    public static Unterbrechung rekonstruiere(
+        UnterbrechungId unterbrechungId,
+        Unterbrechungsbeginn unterbrechungsbeginn,
+        Unterbrechungsende unterbrechungsende) {
+            var unterbrechung = new Unterbrechung(unterbrechungId, unterbrechungsbeginn);
+            unterbrechung.unterbrechungsende = unterbrechungsende;
+            return unterbrechung;
+    }
+
     // Beendete Unterbrechung speichern
     public void unterbrechungsendeSpeichern(
         Unterbrechungsende unterbrechungsende) {
