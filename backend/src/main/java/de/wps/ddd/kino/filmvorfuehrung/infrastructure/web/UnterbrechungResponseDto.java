@@ -8,3 +8,6 @@ public record UnterbrechungResponseDto (
     UnterbrechungId unterbrechungId
 ){}
 
+// Derzeit ist das DTO noch als Response für den BEginn und das Abschließen einer Unterbrechung gedacht.
+// Tatsächlich sollen aber bei Responses immer noch die jeweilige Uhrzeit mitgegeben werden.
+// Daher muss es später in zwei Response DTOs aufgeteilt werden, die dann jeweils die Uhrzeit mitliefern.

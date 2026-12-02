@@ -28,7 +28,6 @@ import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Filmvorfuehrung;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.FilmvorfuehrungRepository;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.VorfuehrungId;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.UnterbrechungResponseDto;
-import de.wps.ddd.kino.filmvorfuehrung.service.UnterbrechungService;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.UnterbrechungBeendenRequestDto;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.UnterbrechungBeginnenRequestDto;
 
@@ -39,7 +38,7 @@ class FilmvorfuehrungServiceTest {
     private FilmvorfuehrungRepository filmvorfuehrungRepository;
 
     @InjectMocks 
-    private UnterbrechungService filmvorfuehrungService;
+    private FilmvorfuehrungService filmvorfuehrungService;
 
     private UnterbrechungBeginnenRequestDto unterbrechungBeginnenRequestDto;
     private UnterbrechungBeendenRequestDto unterbrechungBeendenRequestDto;

@@ -58,6 +58,7 @@ public class FilmvorfuehrungService {
         return dto;
     }
 
+    /* Evtl. benötigt?
     public Film holeFilmMitVorfuehrungId(VorfuehrungId vorfuehrungId) {
         Filmvorfuehrung filmvorfuehrung = filmvorfuehrungRepository.hole(vorfuehrungId)
             .orElseThrow(() -> new RuntimeException("Vorführung mit der ID " + vorfuehrungId + " nicht gefunden"));
@@ -67,10 +68,11 @@ public class FilmvorfuehrungService {
             .orElseThrow(() -> new RuntimeException("Film mit der ID " + filmId + " nicht gefunden"));
         return film;
     }
+     */
 
 
     /* --------------- Unterbrechungen --------------- */
-
+/*  Für später
     public UnterbrechungResponseDto unterbrechungsbeginnSpeichern(UnterbrechungBeginnenRequestDto requestDto) {
           
         VorfuehrungId vorfuehrungId = requestDto.vorfuehrungId();
@@ -138,5 +140,7 @@ public class FilmvorfuehrungService {
         }
         Unterbrechung unterbrechung = unterbrechungen.get(unterbrechungId);
         return unterbrechung;
-    } 
+    }
+
+ */
 }

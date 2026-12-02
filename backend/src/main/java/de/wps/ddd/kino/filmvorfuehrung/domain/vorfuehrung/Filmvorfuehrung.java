@@ -43,7 +43,8 @@ public class Filmvorfuehrung {
             this.filmId = filmId;
             this.unterbrechungen = unterbrechungen;
     } 
-    
+
+    // Konstruktor für neue Filmvorführungen aus dem Wochenplanimport
     public Filmvorfuehrung(
         VorfuehrungId id,
         GeplanterBeginn geplanterBeginn,
@@ -56,19 +57,5 @@ public class Filmvorfuehrung {
             this.status = Status.GEPLANT;
             this.filmId = filmId;
             this.unterbrechungen = null;
-    } 
-
-    // Fragt Status der Filmvorführung ab
-    public boolean istGeplant() {
-        return this.status == Status.GEPLANT;
-    }
-    public boolean istUnterbrochen() {
-        return this.status == Status.UNTERBROCHEN;
-    }
-    public boolean istLaufend() {
-        return this.status == Status.LAUFEND;
-    }
-    public boolean istBeendet() {
-        return this.status == Status.BEENDET;
     }
 }
