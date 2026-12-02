@@ -38,7 +38,7 @@ class FilmvorfuehrungServiceTest {
     private FilmvorfuehrungRepository filmvorfuehrungRepository;
 
     @InjectMocks 
-    private UnterbrechungService filmvorfuehrungService;
+    private FilmvorfuehrungService filmvorfuehrungService;
 
     private UnterbrechungBeginnenRequestDto unterbrechungBeginnenRequestDto;
     private UnterbrechungBeendenRequestDto unterbrechungBeendenRequestDto;

@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
@@ -26,6 +27,11 @@ public class FilmvorfuehrungEntityMapper {
             Filmvorfuehrung filmvorfuehrung,
             FilmEntity film) {
 
+        // Null zurückgeben wenn die Unterbrechungen Map leer ist
+        var unterbrechungen = filmvorfuehrung.getUnterbrechungen() == null ? List.<UnterbrechungEntity>of() : filmvorfuehrung.getUnterbrechungen().values().stream()
+                .map(this::toEntity)
+                .toList();
+
         return new FilmvorfuehrungEntity(
                 filmvorfuehrung.getId().uuid(),
                 zeitpunkt(filmvorfuehrung.getGeplanterBeginn()),
@@ -34,9 +40,8 @@ public class FilmvorfuehrungEntityMapper {
                 filmvorfuehrung.getStatus(),
                 filmvorfuehrung.getWerbelaufzeit().minuten(),
                 film,
-                filmvorfuehrung.getUnterbrechungen().values().stream()
-                        .map(this::toEntity)
-                        .toList());
+                unterbrechungen
+        );
     }
 
     public Filmvorfuehrung toDomain(FilmvorfuehrungEntity entity) {
