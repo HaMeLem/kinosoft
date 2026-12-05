@@ -5,6 +5,7 @@ import {
   provideHttpClientTesting
 } from '@angular/common/http/testing';
 
+import type { Kinokarte } from '../dtos/kinokarte';
 import { Einlass } from './einlass';
 
 describe('Einlass', () => {
@@ -54,7 +55,7 @@ describe('Einlass', () => {
   it('soll die Erfolgsantwort des Backends übernehmen', () => {
     const kinokartenId = '550e8400-e29b-41d4-a716-446655440000';
 
-    const erwarteteAntwort = {
+    const erwarteteAntwort: Kinokarte = {
       typ: 'ERLAUBT',
       saal: 2,
       reihe: 5,
