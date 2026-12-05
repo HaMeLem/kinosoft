@@ -10,6 +10,7 @@ public final class TestDatabaseReset {
     private static final String TEST_DATABASE = "kinosoft_test";
     private static final String[] SCHEMAS = {
             "filmauswahl",
+            "filmvorfuehrung",
             "kartenverkauf",
             "einlasskontrolle",
             "nutzerverwaltung"
