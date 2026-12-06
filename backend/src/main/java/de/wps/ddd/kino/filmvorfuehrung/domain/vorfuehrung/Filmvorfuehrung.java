@@ -3,7 +3,9 @@ package de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
+import de.wps.ddd.kino.common.error.GeschaeftsregelVerletzt;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Entity;
 import org.jmolecules.ddd.annotation.Identity;
@@ -57,5 +59,21 @@ public class Filmvorfuehrung {
             this.status = Status.GEPLANT;
             this.filmId = filmId;
             this.unterbrechungen = null;
+    }
+
+
+    public void starte(TatsaechlicherBeginn beginn) {
+        //Prüfe, ob tatsächlicher Beginn not null ist
+        Objects.requireNonNull(beginn, "beginn");
+
+        // Nur wenn Status "geplant" ist kann gestartet werden -> ggf anpassen, wenn andere Use Cases hinzukommen
+        GeschaeftsregelVerletzt.wenn(
+                status != Status.GEPLANT,
+                "Filmvorführung kann nur im Status GEPLANT gestartet werden"
+        );
+
+        // Beginn und Status setzen
+        this.tatsaechlicherBeginn = beginn;
+        this.status = Status.LAUFEND;
     }
 }
