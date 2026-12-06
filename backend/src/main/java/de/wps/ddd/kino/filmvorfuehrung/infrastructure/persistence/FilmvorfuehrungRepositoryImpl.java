@@ -12,6 +12,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Component
 @RequiredArgsConstructor
@@ -39,4 +41,24 @@ public class FilmvorfuehrungRepositoryImpl implements FilmvorfuehrungRepository 
 
         repository.save(mapper.toEntity(filmvorfuehrung, film));
     }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Filmvorfuehrung> holeImZeitraum(
+            LocalDateTime beginnInklusive,
+            LocalDateTime endeExklusive) {
+
+        // Filmvorführungen anhand ihres geplanten Beginns laden.
+        return repository.findeImZeitraum(
+                        beginnInklusive,
+                        endeExklusive
+                ).stream()
+                .map(mapper::toDomain)
+                .toList();
+    }
+
+
+
+
 }

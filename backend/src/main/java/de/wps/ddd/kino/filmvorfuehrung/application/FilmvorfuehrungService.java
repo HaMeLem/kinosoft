@@ -1,11 +1,15 @@
 package de.wps.ddd.kino.filmvorfuehrung.application;
 
 import java.util.Map;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import de.wps.ddd.kino.common.domain.Kinooeffnungszeiten;
 import de.wps.ddd.kino.common.architecture.ApplicationService;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Film;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmId;
@@ -16,7 +20,6 @@ import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechungsende;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Filmvorfuehrung;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.FilmvorfuehrungRepository;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.VorfuehrungId;
-import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.FilmvorfuehrungResponseDto;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.UnterbrechungResponseDto;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.UnterbrechungBeendenRequestDto;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.UnterbrechungBeginnenRequestDto;
@@ -34,7 +37,7 @@ public class FilmvorfuehrungService {
         this.filmRepository = filmRepository;
     }
 
-    public FilmvorfuehrungResponseDto holeFilmvorfuehrungMitVorfuehrungId(VorfuehrungId vorfuehrungId) {
+    public FilmvorfuehrungDaten holeFilmvorfuehrungMitVorfuehrungId(VorfuehrungId vorfuehrungId) {
         // Holt die Filmvorführung aus dem Filmvorführungsrepo
         Filmvorfuehrung filmvorfuehrung = filmvorfuehrungRepository.hole(vorfuehrungId)
             .orElseThrow(() -> new RuntimeException("Vorführung mit der ID " + vorfuehrungId + " nicht gefunden"));
@@ -43,9 +46,9 @@ public class FilmvorfuehrungService {
         FilmId filmId = filmvorfuehrung.getFilmId();
         Film film = filmRepository.hole(filmId)
             .orElseThrow(() -> new RuntimeException("Film mit der ID " + filmId + " nicht gefunden"));
-        
-        // Gibt das Dto zurück
-        FilmvorfuehrungResponseDto dto = new FilmvorfuehrungResponseDto(
+
+        // Fachliche Daten der Filmvorführung zusammenstellen.
+        FilmvorfuehrungDaten dto = new FilmvorfuehrungDaten(
             vorfuehrungId,
             filmvorfuehrung.getGeplanterBeginn(),
             filmvorfuehrung.getTatsaechlicherBeginn(),
@@ -56,6 +59,68 @@ public class FilmvorfuehrungService {
             filmvorfuehrung.getUnterbrechungen()
         );
         return dto;
+    }
+
+    public BetriebstagDaten holeBetriebstag(LocalDate datum) {
+
+        // Passende Kinoöffnungszeiten zum Wochentag bestimmen.
+        Kinooeffnungszeiten oeffnungszeiten = switch (datum.getDayOfWeek()) {
+            case MONDAY -> Kinooeffnungszeiten.MONTAG;
+            case TUESDAY -> Kinooeffnungszeiten.DIENSTAG;
+            case WEDNESDAY -> Kinooeffnungszeiten.MITTWOCH;
+            case THURSDAY -> Kinooeffnungszeiten.DONNERSTAG;
+            case FRIDAY -> Kinooeffnungszeiten.FREITAG;
+            case SATURDAY -> Kinooeffnungszeiten.SAMSTAG;
+            case SUNDAY -> Kinooeffnungszeiten.SONNTAG;
+        };
+
+        LocalDateTime beginn = datum.atTime(oeffnungszeiten.oeffnet());
+        LocalDateTime ende = datum.atTime(oeffnungszeiten.schliesst());
+
+        // Liegt die Schließzeit vor der Öffnungszeit oder ist sie gleich,
+        // endet der Betriebstag erst am Folgetag.
+        if (!ende.isAfter(beginn)) {
+            ende = ende.plusDays(1);
+        }
+
+        // Nur Vorführungen laden, die im gewünschten Betriebstag beginnen.
+        List<Filmvorfuehrung> vorfuehrungen =
+                filmvorfuehrungRepository.holeImZeitraum(beginn, ende);
+
+        List<FilmvorfuehrungDaten> filmvorfuehrungDaten = vorfuehrungen.stream()
+                .map(vorfuehrung -> {
+                    FilmId filmId = vorfuehrung.getFilmId();
+
+                    Film film = filmRepository.hole(filmId)
+                            .orElseThrow(() -> new IllegalStateException(
+                                    "Film mit der ID " + filmId
+                                            + " nicht gefunden"
+                            ));
+
+                    return new FilmvorfuehrungDaten(
+                            vorfuehrung.getId(),
+                            vorfuehrung.getGeplanterBeginn(),
+                            vorfuehrung.getTatsaechlicherBeginn(),
+                            vorfuehrung.getSaal(),
+                            vorfuehrung.getStatus(),
+                            film.getFilmtitel(),
+                            film.getFilmlaufzeit(),
+                            vorfuehrung.getUnterbrechungen()
+                    );
+                })
+                .toList();
+        return new BetriebstagDaten(
+                datum,
+                beginn,
+                ende,
+                filmvorfuehrungDaten
+        );
+    }
+    // Filmvorführungen des Betriebstages als Liste bereitstellen.
+    public List<FilmvorfuehrungDaten> holeFilmvorfuehrungenFuerBetriebstag(
+            LocalDate datum) {
+
+        return holeBetriebstag(datum).filmvorfuehrungen();
     }
 
     /* Evtl. benötigt?
