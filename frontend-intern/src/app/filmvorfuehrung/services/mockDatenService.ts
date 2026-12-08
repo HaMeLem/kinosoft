@@ -38,8 +38,10 @@ export class MockDatenService {
         filmlaufzeit: 105,
         geplanterBeginn: zeitIn(-10).toISOString(),
         tatsaechlicherBeginn: null,
+        geplantesEnde: zeitIn(110).toISOString(),
         saal: 'Kleiner Saal',
-        status: 'GEPLANT'
+        status: 'GEPLANT',
+        werbelaufzeitMinuten: 15
       },
       {
         filmvorfuehrungId: 'mock-2',
@@ -47,8 +49,10 @@ export class MockDatenService {
         filmlaufzeit: 105,
         geplanterBeginn: zeitIn(170).toISOString(),
         tatsaechlicherBeginn: null,
+        geplantesEnde: zeitIn(290).toISOString(),
         saal: 'Kleiner Saal',
-        status: 'GEPLANT'
+        status: 'GEPLANT',
+        werbelaufzeitMinuten: 15
       },
       {
         filmvorfuehrungId: 'mock-3',
@@ -56,8 +60,10 @@ export class MockDatenService {
         filmlaufzeit: 105,
         geplanterBeginn: zeitIn(1).toISOString(),
         tatsaechlicherBeginn: null,
+        geplantesEnde: zeitIn(121).toISOString(),
         saal: 'Großer Saal',
-        status: 'GEPLANT'
+        status: 'GEPLANT',
+        werbelaufzeitMinuten: 15
       },
       {
         filmvorfuehrungId: 'mock-4',
@@ -65,8 +71,10 @@ export class MockDatenService {
         filmlaufzeit: 105,
         geplanterBeginn: zeitIn(181).toISOString(),
         tatsaechlicherBeginn: null,
+        geplantesEnde: zeitIn(301).toISOString(),
         saal: 'Großer Saal',
-        status: 'GEPLANT'
+        status: 'GEPLANT',
+        werbelaufzeitMinuten: 15
       }
     ];
   }

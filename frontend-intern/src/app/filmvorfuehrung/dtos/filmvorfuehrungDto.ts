@@ -5,9 +5,13 @@
 export interface FilmvorfuehrungDto {
   filmvorfuehrungId: string;
   filmtitel: string;
-  filmlaufzeit: number;
   geplanterBeginn: string;
-  tatsaechlicherBeginn: string | null;
+  geplantesEnde: string;
+  // geplantes Ende kommt glaube ich weg, stattdessen:
+  tatsaechlicherBeginn: string;
+  filmlaufzeit: number;
+  //Unterbrechungen: number;
   saal: string;
   status: string;
+  werbelaufzeitMinuten: number;
 }
