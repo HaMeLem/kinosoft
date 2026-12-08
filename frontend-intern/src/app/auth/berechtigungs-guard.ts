@@ -10,13 +10,16 @@ export const berechtigungsGuard: CanActivateFn = (route) => {
   // sodass diese aus der Route heraus abgefragt werden können.
   const berechtigung = route.data['berechtigung'] as string;
 
-  // Fragt gültige Session vom Backend ab und prüft aus den Rückgabedaten, ob die Berechtigung vorhanden ist.
+  // Simple Prüfung im Frontend reicht aus, aufgrund Absicherung konkreter Daten über die Endpunkte im Backend.
+  const zugriffErlauben = () =>
+    auth.hatBerechtigung(berechtigung) ? true : router.createUrlTree(['/']);
+
+  if (auth.benutzer() !== null) {
+    return zugriffErlauben();
+  }
+
   return auth.sessionLaden().pipe(
-    map((benutzer) =>
-      benutzer.authorities.includes(berechtigung)
-        ? true
-        : router.createUrlTree(['/']),
-    ),
+    map(zugriffErlauben),
     catchError(() => of(router.createUrlTree(['/']))),
   );
 };
