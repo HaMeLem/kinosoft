@@ -86,6 +86,12 @@ class SecurityConfigTest {
     }
 
     @Test
+    void publicWriteEndpointDoesNotRequireCsrfToken() throws Exception {
+        mockMvc.perform(post("/api/kartenverkauf/not-mapped"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void logoutInvalidatesSession() throws Exception {
         Csrf csrf = csrf();
         MockHttpSession session = (MockHttpSession) login("manager", csrf)
