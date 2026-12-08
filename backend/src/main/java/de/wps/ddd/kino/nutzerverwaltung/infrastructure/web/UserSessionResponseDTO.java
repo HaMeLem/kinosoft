@@ -1,7 +1,9 @@
 package de.wps.ddd.kino.nutzerverwaltung.infrastructure.web;
 
+import de.wps.ddd.kino.nutzerverwaltung.Berechtigung;
 import org.springframework.security.core.Authentication;
 
+import java.util.Arrays;
 import java.util.List;
 
 public record UserSessionResponseDTO(String benutzername, List<String> authorities) {
@@ -11,6 +13,8 @@ public record UserSessionResponseDTO(String benutzername, List<String> authoriti
                 authentication.getName(),
                 authentication.getAuthorities().stream()
                         .map(authority -> authority.getAuthority())
+                        .filter(authority -> Arrays.stream(Berechtigung.values())
+                                .anyMatch(berechtigung -> berechtigung.name().equals(authority)))
                         .toList()
         );
     }

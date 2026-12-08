@@ -1,5 +1,6 @@
 package de.wps.ddd.kino.common.security;
 
+import de.wps.ddd.kino.nutzerverwaltung.Berechtigung;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -49,11 +50,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/intern/auth/session").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/intern/auth/logout").authenticated()
                         .requestMatchers("/api/intern/einlass/**")
-                        .hasAuthority("EINLASSKONTROLLE")
+                        .hasAuthority(Berechtigung.EINLASSKONTROLLE.name())
                         .requestMatchers("/api/intern/filmvorfuehrung/**")
-                        .hasAuthority("FILMVORFUEHRUNG")
+                        .hasAuthority(Berechtigung.FILMVORFUEHRUNG.name())
                         .requestMatchers("/api/intern/wochenplanung/**")
-                        .hasAuthority("WOCHENPLANUNG")
+                        .hasAuthority(Berechtigung.WOCHENPLANUNG.name())
                         .anyRequest().permitAll()
                 )
                 .logout(logout -> logout
