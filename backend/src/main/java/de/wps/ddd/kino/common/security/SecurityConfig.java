@@ -1,4 +1,4 @@
-package de.wps.ddd.kino.kartenverkauf.adapters.primary.web.config;
+package de.wps.ddd.kino.common.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -20,7 +20,14 @@ public class SecurityConfig {
         http
                 .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
+                .httpBasic(Customizer.withDefaults())
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/intern/einlass/**")
+                        .hasAuthority("EINLASSKONTROLLE")
+                        .requestMatchers("/api/intern/filmvorfuehrung/**")
+                        .hasAuthority("FILMVORFUEHRUNG")
+                        .requestMatchers("/api/intern/wochenplanung/**")
+                        .hasAuthority("WOCHENPLANUNG")
                         .anyRequest().permitAll()
                 );
 
