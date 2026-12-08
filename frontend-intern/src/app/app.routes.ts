@@ -3,10 +3,11 @@ import { Login } from './login/login';
 import { Scanner } from './einlasskontrolle/scanner/scanner';
 import { Ergebnis } from './einlasskontrolle/ergebnis/ergebnis';
 import { Saaluebersicht } from './filmvorfuehrung/saaluebersicht/saaluebersicht';
+import { berechtigungsGuard } from './auth/berechtigungs-guard';
 
 export const routes: Routes = [
   { path: '', component: Login },
-  { path: 'scanner', component: Scanner },
-  { path: 'ergebnis', component: Ergebnis },
-  { path: 'saaluebersicht', component: Saaluebersicht },
+  { path: 'scanner', component: Scanner, canActivate: [berechtigungsGuard], data: { berechtigung: 'EINLASSKONTROLLE' } },
+  { path: 'ergebnis', component: Ergebnis, canActivate: [berechtigungsGuard], data: { berechtigung: 'EINLASSKONTROLLE' } },
+  { path: 'saaluebersicht', component: Saaluebersicht, canActivate: [berechtigungsGuard], data: { berechtigung: 'FILMVORFUEHRUNG' } },
 ];
