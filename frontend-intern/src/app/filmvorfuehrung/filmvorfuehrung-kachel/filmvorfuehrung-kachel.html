@@ -1,4 +1,18 @@
-@if (filmvorfuehrung) {
+@if (filmvorfuehrung; as fv) {
+  <!-- stellt sicher, das filmvorfuehrung geladen ist -->
+  @if(fv.tatsaechlicherBeginn){
+  <!-- zeigt Werbeblock an, wenn tatsächlicher Beginn gesetzt ist -->
+    <div
+    class="werbeblock"
+    [style.width.px]="werbungBreitePx"
+    aria-label="Werbung"
+    >W</div>
+  }
+
+  <div
+    class="kachel-inhalt"
+    [style.margin-left.px]="werbungTextVersatzPx"
+  >
   <strong class="kachel-titel">{{ filmvorfuehrung.filmtitel }}</strong>
   <span class="kachel-zeit">
     {{ filmvorfuehrung.geplanterBeginn | date:'HH:mm' }}–{{ filmvorfuehrung.geplantesEnde | date:'HH:mm' }} Uhr
@@ -12,4 +26,5 @@
       {{ statusAnzeige }}
     }
   </span>
+  </div>
 }
