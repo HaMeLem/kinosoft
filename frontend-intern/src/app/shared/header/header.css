@@ -32,6 +32,17 @@
   color: #8a8a8a;
 }
 
+.benutzername {
+  position: absolute;
+  right: 4.5rem;
+  max-width: 8rem;
+  overflow: hidden;
+  color: #555555;
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Gemeinsame Button-Eigenschaften. */
 .menue-button,
 .logout-button {

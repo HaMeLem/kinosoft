@@ -17,13 +17,16 @@
     <strong>KinoSoft</strong>
     <span>Intern</span>
   </div>
+  @if (auth.benutzer(); as benutzer) {
+    <span class="benutzername">{{ "Hallo " + benutzer.benutzername }}</span>
+  }
 
   @if (menueAnzeigen() && menueOffen()) {
     <nav id="hauptmenue" class="hauptmenue" aria-label="Hauptmenü">
-      @if (!routeIstAktiv('/scanner')) {
+      @if (auth.hatBerechtigung('EINLASSKONTROLLE') && !routeIstAktiv('/scanner')) {
         <a routerLink="/scanner">Einlasskontrolle</a>
       }
-      @if (!routeIstAktiv('/saaluebersicht')) {
+      @if (auth.hatBerechtigung('FILMVORFUEHRUNG') && !routeIstAktiv('/saaluebersicht')) {
         <a routerLink="/saaluebersicht">Filmvorführungen verwalten</a>
       }
     </nav>

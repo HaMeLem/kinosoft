@@ -1,5 +1,6 @@
 import { Component, inject, input, output } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { Auth } from '../../auth/auth';
 
 @Component({
   selector: 'app-header',
@@ -9,6 +10,7 @@ import { Router, RouterLink } from '@angular/router';
 })
 export class Header {
   private readonly router = inject(Router);
+  readonly auth = inject(Auth);
 
   readonly menueAnzeigen = input(false);
   readonly menueOffen = input(false);
