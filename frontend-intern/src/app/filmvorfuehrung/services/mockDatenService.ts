@@ -33,34 +33,38 @@ export class MockDatenService {
 
     return [
       {
-        filmvorfuehrungId: 1,
+        filmvorfuehrungId: 'mock-1',
         filmtitel: 'Film A',
+        filmlaufzeit: 105,
         geplanterBeginn: zeitIn(-10).toISOString(),
-        geplantesEnde: zeitIn(110).toISOString(),
+        tatsaechlicherBeginn: null,
         saal: 'Kleiner Saal',
         status: 'GEPLANT'
       },
       {
-        filmvorfuehrungId: 2,
+        filmvorfuehrungId: 'mock-2',
         filmtitel: 'Film B',
+        filmlaufzeit: 105,
         geplanterBeginn: zeitIn(170).toISOString(),
-        geplantesEnde: zeitIn(290).toISOString(),
+        tatsaechlicherBeginn: null,
         saal: 'Kleiner Saal',
         status: 'GEPLANT'
       },
       {
-        filmvorfuehrungId: 3,
+        filmvorfuehrungId: 'mock-3',
         filmtitel: 'Film C',
+        filmlaufzeit: 105,
         geplanterBeginn: zeitIn(1).toISOString(),
-        geplantesEnde: zeitIn(121).toISOString(),
+        tatsaechlicherBeginn: null,
         saal: 'Großer Saal',
         status: 'GEPLANT'
       },
       {
-        filmvorfuehrungId: 4,
+        filmvorfuehrungId: 'mock-4',
         filmtitel: 'Film D',
+        filmlaufzeit: 105,
         geplanterBeginn: zeitIn(181).toISOString(),
-        geplantesEnde: zeitIn(301).toISOString(),
+        tatsaechlicherBeginn: null,
         saal: 'Großer Saal',
         status: 'GEPLANT'
       }
