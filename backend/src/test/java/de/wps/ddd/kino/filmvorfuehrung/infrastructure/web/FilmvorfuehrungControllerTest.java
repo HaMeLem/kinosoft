@@ -1,7 +1,5 @@
 package de.wps.ddd.kino.filmvorfuehrung.infrastructure.web;
 
-import de.wps.ddd.kino.filmvorfuehrung.application.BetriebstagDaten;
-import de.wps.ddd.kino.filmvorfuehrung.application.FilmvorfuehrungDaten;
 import de.wps.ddd.kino.filmvorfuehrung.application.FilmvorfuehrungService;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Filmlaufzeit;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Filmtitel;
@@ -32,7 +30,7 @@ class FilmvorfuehrungControllerTest {
         LocalDateTime beginn = datum.atTime(8, 0);
         LocalDateTime ende = datum.plusDays(1).atTime(3, 0);
 
-        FilmvorfuehrungDaten filmvorfuehrung = new FilmvorfuehrungDaten(
+        FilmvorfuehrungResponseDto filmvorfuehrung = new FilmvorfuehrungResponseDto(
                 VorfuehrungId.neu(),
                 new GeplanterBeginn(datum.atTime(18, 0)),
                 null,
@@ -43,9 +41,8 @@ class FilmvorfuehrungControllerTest {
                 Map.of()
         );
 
-        when(service.holeBetriebstag(datum))
-                .thenReturn(new BetriebstagDaten(
-                        datum,
+        when(service.holeFilmvorfuehrungenFuerBetriebstag(datum))
+                .thenReturn(new BetriebstagResponseDto(
                         beginn,
                         ende,
                         List.of(filmvorfuehrung)
@@ -54,20 +51,19 @@ class FilmvorfuehrungControllerTest {
         var ergebnis = controller.holeFilmvorfuehrungenFuerBetriebstag(datum);
 
         // Zeitgrenzen und Datum prüfen.
-        assertEquals(datum, ergebnis.datum());
         assertEquals(beginn, ergebnis.oeffnet());
         assertEquals(ende, ergebnis.schliesst());
 
         // Prüfen, ob die Vorführung korrekt übernommen wurde.
         assertEquals(1, ergebnis.filmvorfuehrungen().size());
 
-        var dto = ergebnis.filmvorfuehrungen().get(0);
+        var dto = ergebnis.filmvorfuehrungen().getFirst();
 
         assertEquals(filmvorfuehrung.id(), dto.id());
         assertEquals("Testfilm", dto.filmtitel().titel());
         assertEquals(120, dto.filmlaufzeit().minuten());
         assertEquals(Status.GEPLANT, dto.status());
 
-        verify(service).holeBetriebstag(datum);
+        verify(service).holeFilmvorfuehrungenFuerBetriebstag(datum);
     }
 }

@@ -1,7 +1,5 @@
 package de.wps.ddd.kino.filmvorfuehrung.infrastructure.web;
 
-import de.wps.ddd.kino.filmvorfuehrung.application.BetriebstagDaten;
-import de.wps.ddd.kino.filmvorfuehrung.application.FilmvorfuehrungDaten;
 import de.wps.ddd.kino.filmvorfuehrung.application.FilmvorfuehrungService;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Filmlaufzeit;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Filmtitel;
@@ -42,7 +40,7 @@ class FilmvorfuehrungControllerHttpTest {
         var ende = datum.plusDays(1).atTime(3, 0);
 
         // Eine Beispielvorführung für die API-Antwort erstellen.
-        var vorfuehrung = new FilmvorfuehrungDaten(
+        var vorfuehrung = new FilmvorfuehrungResponseDto(
                 VorfuehrungId.neu(),
                 new GeplanterBeginn(datum.atTime(18, 0)),
                 null,
@@ -53,19 +51,17 @@ class FilmvorfuehrungControllerHttpTest {
                 Map.of()
         );
 
-        when(filmvorfuehrungService.holeBetriebstag(datum))
-                .thenReturn(new BetriebstagDaten(
-                        datum,
+        when(filmvorfuehrungService.holeFilmvorfuehrungenFuerBetriebstag(datum))
+                .thenReturn(new BetriebstagResponseDto(
                         beginn,
                         ende,
                         List.of(vorfuehrung)
                 ));
 
         // GET-Endpunkt aufrufen und die JSON-Antwort überprüfen.
-        mockMvc.perform(get("/api/filmvorfuehrungen")
+        mockMvc.perform(get("/api/intern/filmvorfuehrungen")
                         .param("datum", "2026-12-02"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.datum").value("2026-12-02"))
                 .andExpect(jsonPath("$.oeffnet").value("2026-12-02T08:00:00"))
                 .andExpect(jsonPath("$.schliesst").value("2026-12-03T03:00:00"))
                 .andExpect(jsonPath("$.filmvorfuehrungen.length()").value(1))
@@ -81,7 +77,7 @@ class FilmvorfuehrungControllerHttpTest {
     void ungueltigesDatumLiefertBadRequest() throws Exception {
 
         // Ein ungültiges Datumsformat muss abgelehnt werden.
-        mockMvc.perform(get("/api/filmvorfuehrungen")
+        mockMvc.perform(get("/api/intern/filmvorfuehrungen")
                         .param("datum", "ungueltig"))
                 .andExpect(status().isBadRequest());
     }

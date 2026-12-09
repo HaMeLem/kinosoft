@@ -1,9 +1,12 @@
 package de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import de.wps.ddd.kino.filmvorfuehrung.domain.film.Film;
+import de.wps.ddd.kino.filmvorfuehrung.domain.film.Filmlaufzeit;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Entity;
 import org.jmolecules.ddd.annotation.Identity;
@@ -57,5 +60,10 @@ public class Filmvorfuehrung {
             this.status = Status.GEPLANT;
             this.filmId = filmId;
             this.unterbrechungen = null;
+    }
+
+    public LocalDateTime geplantesEnde(Filmlaufzeit filmlaufzeit) {
+        LocalDateTime beginn =  this.geplanterBeginn.zeitpunkt();
+        return beginn.plusMinutes(filmlaufzeit.minuten() + this.werbelaufzeit.minuten());
     }
 }

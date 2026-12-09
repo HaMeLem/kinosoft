@@ -14,6 +14,7 @@ public interface FilmvorfuehrungJpaRepository
 
     // Beginn inklusive, Ende exklusiv.
     // Unterbrechungen werden zusammen mit den Vorführungen geladen.
+    // Die Prüfung, dass Filme noch vor Ende des Betriebstages enden, erfolgt im Service
     @Query("""
             SELECT DISTINCT v
             FROM FilmvorfuehrungEntity v

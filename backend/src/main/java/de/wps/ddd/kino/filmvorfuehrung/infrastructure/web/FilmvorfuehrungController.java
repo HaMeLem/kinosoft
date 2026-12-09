@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDate;
 
 @RestController
-@RequestMapping("/api/filmvorfuehrungen")
+@RequestMapping("/api/intern/filmvorfuehrungen")
 @RequiredArgsConstructor
 public class FilmvorfuehrungController {
 
@@ -19,29 +19,6 @@ public class FilmvorfuehrungController {
     @GetMapping
     public BetriebstagResponseDto holeFilmvorfuehrungenFuerBetriebstag(
             @RequestParam LocalDate datum) {
-
-        var betriebstag = filmvorfuehrungService.holeBetriebstag(datum);
-
-        // Die fachlichen Daten in Web-Response-DTOs umwandeln.
-        var filmvorfuehrungen = betriebstag.filmvorfuehrungen()
-                .stream()
-                .map(daten -> new FilmvorfuehrungResponseDto(
-                        daten.id(),
-                        daten.geplanterBeginn(),
-                        daten.tatsaechlicherBeginn(),
-                        daten.saal(),
-                        daten.status(),
-                        daten.filmtitel(),
-                        daten.filmlaufzeit(),
-                        daten.unterbrechungen()
-                ))
-                .toList();
-
-        return new BetriebstagResponseDto(
-                betriebstag.datum(),
-                betriebstag.oeffnet(),
-                betriebstag.schliesst(),
-                filmvorfuehrungen
-        );
+        return filmvorfuehrungService.holeFilmvorfuehrungenFuerBetriebstag(datum);
     }
 }
