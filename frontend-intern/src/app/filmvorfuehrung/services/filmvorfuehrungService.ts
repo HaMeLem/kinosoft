@@ -1,0 +1,52 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { map, Observable } from 'rxjs';
+import { FilmvorfuehrungDto } from '../dtos/filmvorfuehrungDto';
+
+interface BackendFilmvorfuehrung {
+  id: { uuid: string };
+  geplanterBeginn: { zeitpunkt: string };
+  tatsaechlicherBeginn: { zeitpunkt: string } | null;
+  saal: 'KLEINER_SAAL' | 'GROSSER_SAAL';
+  status: string;
+  filmtitel: { titel: string };
+  filmlaufzeit: { minuten: number };
+  unterbrechungen: Record<string, {
+    unterbrechungId: { uuid: string };
+    unterbrechungsbeginn: { zeitpunkt: string };
+    unterbrechungsende: { zeitpunkt: string } | null;
+  }>;
+}
+
+@Injectable({ providedIn: 'root' })
+export class FilmvorfuehrungService {
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = '/api/intern/filmvorfuehrungen';
+
+  holeFilmvorfuehrungen(datum: Date): Observable<FilmvorfuehrungDto[]> {
+    const datumParameter = [
+      datum.getFullYear(),
+      String(datum.getMonth() + 1).padStart(2, '0'),
+      String(datum.getDate()).padStart(2, '0'),
+    ].join('-');
+
+    return this.http
+      .get<{ filmvorfuehrungen: BackendFilmvorfuehrung[] }>(
+        this.apiUrl,
+        { params: { datum: datumParameter } }
+      )
+      .pipe(map(antwort => antwort.filmvorfuehrungen.map(vorfuehrung => this.aufbereiten(vorfuehrung))));
+  }
+
+  private aufbereiten(vorfuehrung: BackendFilmvorfuehrung): FilmvorfuehrungDto {
+    return {
+      filmvorfuehrungId: vorfuehrung.id.uuid,
+      filmtitel: vorfuehrung.filmtitel.titel,
+      filmlaufzeit: vorfuehrung.filmlaufzeit.minuten,
+      geplanterBeginn: vorfuehrung.geplanterBeginn.zeitpunkt,
+      tatsaechlicherBeginn: vorfuehrung.tatsaechlicherBeginn?.zeitpunkt ?? null,
+      saal: vorfuehrung.saal === 'KLEINER_SAAL' ? 'Kleiner Saal' : 'Großer Saal',
+      status: vorfuehrung.status,
+    };
+  }
+}
