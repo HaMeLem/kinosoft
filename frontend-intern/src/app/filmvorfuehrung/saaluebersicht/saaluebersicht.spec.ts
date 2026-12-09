@@ -2,7 +2,9 @@ import { registerLocaleData } from '@angular/common';
 import localeDe from '@angular/common/locales/de';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { Saaluebersicht } from './saaluebersicht';
+import { FilmvorfuehrungService } from '../services/filmvorfuehrungService';
 
 registerLocaleData(localeDe);
 
@@ -13,7 +15,13 @@ describe('Saaluebersicht', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Saaluebersicht],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        {
+          provide: FilmvorfuehrungService,
+          useValue: { holeFilmvorfuehrungen: () => of([]) },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Saaluebersicht);

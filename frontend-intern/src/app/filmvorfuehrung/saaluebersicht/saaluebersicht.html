@@ -19,6 +19,10 @@
     </div>
   </div>
 
+  @if (ladefehler()) {
+    <p class="ladefehler" role="alert">{{ ladefehler() }}</p>
+  }
+
   <section
     #zeitplan
     class="zeitplan"

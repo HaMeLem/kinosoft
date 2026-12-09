@@ -1,12 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, computed, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Saal } from '../dtos/saal';
 import { SaalService } from '../services/saal';
 import { Header } from '../../shared/header/header';
 import { LogoutDialog } from '../../shared/logout-dialog/logout-dialog';
 import { FilmvorfuehrungDto } from '../dtos/filmvorfuehrungDto';
-import { MockDatenService } from '../services/mockDatenService';
+import { FilmvorfuehrungService } from '../services/filmvorfuehrungService';
 import { FilmvorfuehrungKachel } from '../filmvorfuehrung-kachel/filmvorfuehrung-kachel';
 
 @Component({
@@ -15,7 +15,8 @@ import { FilmvorfuehrungKachel } from '../filmvorfuehrung-kachel/filmvorfuehrung
   templateUrl: './saaluebersicht.html',
   styleUrl: './saaluebersicht.css',
 })
-export class Saaluebersicht implements AfterViewInit, OnDestroy {
+export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
+  private readonly filmvorfuehrungApi = inject(FilmvorfuehrungService);
 
   @ViewChild('zeitplan', { static: true })
   private zeitplan?: ElementRef<HTMLElement>;
@@ -32,16 +33,24 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy {
 
   readonly menueOffen = signal(false);
 
-  // Lädt die vorläufigen Saaldaten über den Service.
+  // Lädt die Saaldaten über den Service.
   readonly saele = toSignal(
     inject(SaalService).holeSaele(),
     { initialValue: [] as Saal[] }
   );
 
-  readonly filmvorfuehrungen = inject(MockDatenService).getFilmvorfuehrungen();
+  readonly filmvorfuehrungen = signal<FilmvorfuehrungDto[]>([]);
+  readonly ladefehler = signal<string | null>(null);
 
   vorfuehrungenFuerSaal(saalName: string): FilmvorfuehrungDto[] {
-    return this.filmvorfuehrungen.filter(vorfuehrung => vorfuehrung.saal === saalName);
+    return this.filmvorfuehrungen().filter(vorfuehrung => vorfuehrung.saal === saalName);
+  }
+
+  ngOnInit(): void {
+    this.filmvorfuehrungApi.holeFilmvorfuehrungen(this.jetzt()).subscribe({
+      next: vorfuehrungen => this.filmvorfuehrungen.set(vorfuehrungen),
+      error: () => this.ladefehler.set('Filmvorführungen konnten nicht geladen werden.'),
+    });
   }
 
   // Aktuelle Uhrzeit.
