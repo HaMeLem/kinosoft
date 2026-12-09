@@ -40,9 +40,7 @@ public class FilmvorfuehrungService {
             .orElseThrow(() -> new RuntimeException("Vorführung mit der ID " + vorfuehrungId + " nicht gefunden"));
         
         // Holt den Film aus dem Filmrepo
-        FilmId filmId = filmvorfuehrung.getFilmId();
-        Film film = filmRepository.hole(filmId)
-            .orElseThrow(() -> new RuntimeException("Film mit der ID " + filmId + " nicht gefunden"));
+        Film film = holeFilmMitVorfuehrungId(vorfuehrungId);
         
         // Gibt das Dto zurück
         FilmvorfuehrungResponseDto dto = new FilmvorfuehrungResponseDto(
@@ -58,7 +56,6 @@ public class FilmvorfuehrungService {
         return dto;
     }
 
-    /* Evtl. benötigt?
     public Film holeFilmMitVorfuehrungId(VorfuehrungId vorfuehrungId) {
         Filmvorfuehrung filmvorfuehrung = filmvorfuehrungRepository.hole(vorfuehrungId)
             .orElseThrow(() -> new RuntimeException("Vorführung mit der ID " + vorfuehrungId + " nicht gefunden"));
@@ -68,8 +65,6 @@ public class FilmvorfuehrungService {
             .orElseThrow(() -> new RuntimeException("Film mit der ID " + filmId + " nicht gefunden"));
         return film;
     }
-     */
-
 
     /* --------------- Unterbrechungen --------------- */
 /*  Für später
