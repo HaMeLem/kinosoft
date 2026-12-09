@@ -14,12 +14,13 @@ describe('FilmvorfuehrungKachel', () => {
     const ende = new Date(beginn.getTime() + 2 * 60 * 60 * 1000);
 
     return {
-      filmvorfuehrungId: 1,
+      filmvorfuehrungId: 'test-1',
       filmtitel: 'Film A',
+      filmlaufzeit: 105,
       geplanterBeginn: beginn.toISOString(),
-      geplantesEnde: ende.toISOString(),
+      tatsaechlicherBeginn: null,
       saal: 'Kleiner Saal',
-      status: 'GEPLANT'
+      status: 'GEPLANT',
     };
   }
 
@@ -79,5 +80,3 @@ describe('FilmvorfuehrungKachel', () => {
   });
 
 });
-
-

@@ -35,6 +35,10 @@ export class FilmvorfuehrungKachel {
 
     const statusLabels: Record<string, string> = {
       GEPLANT: 'Geplant',
+      UNTERBROCHEN: 'Unterbrochen',
+      LAUFEND: 'Läuft',
+      ABGEBROCHEN: 'Abgebrochen',
+      BEENDET: 'Beendet',
     };
 
     return statusLabels[this.filmvorfuehrung.status] ?? this.filmvorfuehrung.status;
@@ -99,7 +103,7 @@ export class FilmvorfuehrungKachel {
     const stunde = beginn.getHours() + beginn.getMinutes() / 60;
     return stunde * this.stundenBlockBreitePx;
   }
-
+/*
   get breitePx(): number {
     if (!this.filmvorfuehrung) {
       return 0;
@@ -111,18 +115,22 @@ export class FilmvorfuehrungKachel {
     return dauerMs / 3_600_000 * this.stundenBlockBreitePx;
   }
 
+ */
+
   positionFuerVorfuehrung(vorfuehrung: FilmvorfuehrungDto): number {
     const beginn = new Date(vorfuehrung.geplanterBeginn);
     const stunde = beginn.getHours() + beginn.getMinutes() / 60;
     return stunde * this.stundenBlockBreitePx;
   }
-
+/*
   breiteFuerVorfuehrung(vorfuehrung: FilmvorfuehrungDto): number {
     const beginn = new Date(vorfuehrung.geplanterBeginn);
     const ende = new Date(vorfuehrung.geplantesEnde);
     const dauerMs = Math.max(0, ende.getTime() - beginn.getTime());
     return dauerMs / 3_600_000 * this.stundenBlockBreitePx;
   }
+
+ */
 }
 
 
