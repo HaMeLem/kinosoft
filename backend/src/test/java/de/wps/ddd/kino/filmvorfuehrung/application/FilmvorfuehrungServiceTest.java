@@ -86,8 +86,8 @@ class FilmvorfuehrungServiceTest {
     @Test 
     void holeFilmMitVorfuehrungId_findetFilmvorfuehrungUndGibtFilmZurueck(){
         // Arrange
-        when(filmvorfuehrungRepository.hole(vorfuehrungId)).thenReturn(Optional.ofNullable(filmvorfuehrung));
-        when(filmRepository.hole(filmId)).thenReturn(Optional.ofNullable(film));
+        when(filmvorfuehrungRepository.hole(vorfuehrungId)).thenReturn(Optional.of(filmvorfuehrung));
+        when(filmRepository.hole(filmId)).thenReturn(Optional.of(film));
 
         // Act und Assert
         Film geholterFilm = filmvorfuehrungService.holeFilmMitVorfuehrungId(vorfuehrungId);
@@ -107,20 +107,19 @@ class FilmvorfuehrungServiceTest {
     void holeFilmvorfuehrungMitVorfuehrungId_findetFilmvorfuehrungNicht(){
 
         // Act und Assert
-        assertThatThrownBy(() -> filmvorfuehrungService.holeFilmMitVorfuehrungId(falscheVorfuehrungId))
+        assertThatThrownBy(() -> filmvorfuehrungService.holeFilmvorfuehrungMitVorfuehrungId(falscheVorfuehrungId))
             .isInstanceOf(RuntimeException.class)
             .hasMessageContaining("Vorführung mit der ID " + falscheVorfuehrungId + " nicht gefunden");        
     }
 
-    /* sollte eigentlich laufen, weil holeFilmMitVorfuehrungId_findetFilmvorfuehrungUndGibtFilmZurueck läuft, aber funktioniert nicht?
-    @Test 
+    @Test
     void holeFilmvorfuehrungMitVorfuehrungId_findetFilmvorfuehrungUndGibtDtoZurueck(){
         // Arrange
-        when(filmvorfuehrungRepository.hole(vorfuehrungId)).thenReturn(Optional.ofNullable(filmvorfuehrung));
+        when(filmvorfuehrungRepository.hole(vorfuehrungId)).thenReturn(Optional.of(filmvorfuehrung));
+        when(filmRepository.hole(filmId)).thenReturn(Optional.of(film));
 
         // Act und Assert
         FilmvorfuehrungResponseDto responseDto = filmvorfuehrungService.holeFilmvorfuehrungMitVorfuehrungId(vorfuehrungId);
         assertThat(responseDto).isEqualTo(filmvorfuehrungResponseDto);
     }
-    */
 }
