@@ -57,6 +57,7 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
 
   readonly filmvorfuehrungen = signal<FilmvorfuehrungDto[]>([]);
   readonly ladefehler = signal<string | null>(null);
+  readonly ruecksprungAnzeigen = signal(false);
 
   vorfuehrungenFuerSaal(saalName: string): FilmvorfuehrungDto[] {
     return this.filmvorfuehrungen().filter(vorfuehrung => vorfuehrung.saal === saalName);
@@ -180,7 +181,29 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
     this.scrolleZurAktuellenUhrzeit();
   }
 
-  private scrolleZurAktuellenUhrzeit(): void {
+  aktualisiereRuecksprungButton(): void {
+    const element = this.zeitplan?.nativeElement;
+    const oeffnet = this.oeffnungszeit();
+    const schliesst = this.schliesszeit();
+    const aktuell = this.jetzt();
+
+    if (!element || !oeffnet || !schliesst ||
+      aktuell < oeffnet || aktuell >= schliesst) {
+      this.ruecksprungAnzeigen.set(false);
+      return;
+    }
+
+    // Position der Jetzt-Linie im sichtbaren Bereich.
+    const position = this.jetztPositionPx() - element.scrollLeft;
+
+    // Links werden 100 px durch die fixierte Saalspalte belegt.
+    const istSichtbar =
+      position >= 100 && position <= element.clientWidth;
+
+    this.ruecksprungAnzeigen.set(!istSichtbar);
+  }
+
+  scrolleZurAktuellenUhrzeit(): void {
     const element = this.zeitplan?.nativeElement;
     const oeffnet = this.oeffnungszeit();
     const schliesst = this.schliesszeit();
@@ -201,6 +224,7 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
     const startPosition =
       Math.max(0, stundenSeitBeginn - 2.5) *
       this.stundenBlockBreitePx;
+    this.aktualisiereRuecksprungButton();
 
     element.scrollLeft = startPosition;
   }

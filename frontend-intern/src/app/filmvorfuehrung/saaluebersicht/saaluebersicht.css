@@ -132,7 +132,7 @@
 }
 
 .saaluebersicht > .zeitplan {
-  margin: 0 32px 32px;
+  margin: 0 32px 8px;
 }
 
 /* Überschrift und aktuelle Zeitinformationen. */
@@ -179,6 +179,41 @@
   font-weight: 600;
   color: #202326;
 }
+/* Navigation unterhalb der Saalübersicht. */
+.zeitnavigation {
+  display: flex;
+  justify-content: center;
+  margin: 0 2rem 1.5rem;
+}
+
+/* Button zum Zurückspringen zur aktuellen Uhrzeit. */
+.zur-aktuellen-zeit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.75rem;
+  background-color: #ffffff;
+  color: #334155;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+.zur-aktuellen-zeit:hover {
+  background-color: #f1f5f9;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+}
+
+.zur-aktuellen-zeit:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
 
 /* Anpassung für kleinere Bildschirme. */
 @media (max-width: 700px) {
@@ -201,5 +236,33 @@
   .saaluebersicht > .zeitplan {
     width: calc(100% - 1rem);
     margin: 0 0.5rem 1.5rem;
+  }
+  /* Button zum Zurückspringen zur aktuellen Uhrzeit. */
+  .zur-aktuellen-zeit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.75rem;
+    background-color: #ffffff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    transition: background-color 0.2s, box-shadow 0.2s;
+  }
+
+  .zur-aktuellen-zeit:hover {
+    background-color: #f1f5f9;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .zur-aktuellen-zeit:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
   }
 }

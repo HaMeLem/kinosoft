@@ -28,6 +28,7 @@
     class="zeitplan"
     aria-label="Zeitplan der Kinosäle"
     [style.--anzahl-stunden]="anzahlZeitbloecke()"
+    (scroll)="aktualisiereRuecksprungButton()"
   >
     <div class="zeitplan-inhalt">
       <div class="zeitachse">
@@ -41,6 +42,7 @@
       @for (saal of saele(); track saal.id) {
         <div class="saalzeile">
           <h2>{{ saal.name }}</h2>
+
           <div class="zeitbereich">
             @for (vorfuehrung of vorfuehrungenFuerSaal(saal.name); track vorfuehrung.filmvorfuehrungId) {
               <app-filmvorfuehrung-kachel
@@ -57,12 +59,27 @@
         class="jetzt-linie"
         [style.left.px]="jetztPositionPx()"
       >
-    <span class="jetzt-label">
-  Jetzt
-</span>
+        <span class="jetzt-label">
+          Jetzt
+        </span>
       </div>
+
     </div>
   </section>
+
+  @if (ruecksprungAnzeigen()) {
+    <div class="zeitnavigation">
+      <button
+        type="button"
+        class="zur-aktuellen-zeit"
+        (click)="scrolleZurAktuellenUhrzeit()"
+        aria-label="Zur aktuellen Uhrzeit springen"
+      >
+        <span aria-hidden="true">←</span>
+        Zur aktuellen Uhrzeit
+      </button>
+    </div>
+  }
 
   @if (abmeldungOffen()) {
     <app-logout-dialog

@@ -89,4 +89,48 @@ describe('Saaluebersicht', () => {
 
     expect(component.jetztPositionPx()).toBe(1220);
   });
+
+  it('soll den Zurueckspringen-Button nur bei Bedarf anzeigen', () => {
+    const zeitplan: HTMLElement =
+      fixture.nativeElement.querySelector('.zeitplan');
+
+    // Feste sichtbare Breite für den Test.
+    Object.defineProperty(zeitplan, 'clientWidth', {
+      configurable: true,
+      value: 800,
+    });
+
+    // Jetzt-Linie ist sichtbar.
+    zeitplan.scrollLeft = 640;
+    zeitplan.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector('.zur-aktuellen-zeit')
+    ).toBeNull();
+
+    // Nach links scrollen: Jetzt-Linie ist nicht mehr sichtbar.
+    zeitplan.scrollLeft = 0;
+    zeitplan.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+
+    const button: HTMLButtonElement | null =
+      fixture.nativeElement.querySelector('.zur-aktuellen-zeit');
+
+    expect(button).not.toBeNull();
+
+    // Button anklicken: Zur aktuellen Uhrzeit zurückspringen.
+    button?.click();
+
+    // Scroll-Ereignis im Test ausdrücklich auslösen.
+    zeitplan.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+
+    expect(zeitplan.scrollLeft).toBe(640);
+
+    // Danach soll der Button wieder verschwinden.
+    expect(
+      fixture.nativeElement.querySelector('.zur-aktuellen-zeit')
+    ).toBeNull();
+  });
 });
