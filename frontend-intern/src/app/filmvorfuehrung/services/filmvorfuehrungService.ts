@@ -3,6 +3,8 @@ import {Injectable, inject, numberAttribute} from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { FilmvorfuehrungDto } from '../dtos/filmvorfuehrungDto';
 
+/* BackendFilmvorfuehrung beschreibt die JSON-Struktur, die vom BE kommt
+*/
 interface BackendFilmvorfuehrung {
   id: { uuid: string };
   geplanterBeginn: { zeitpunkt: string };
@@ -43,6 +45,9 @@ export class FilmvorfuehrungService {
       .pipe(map(antwort => antwort.filmvorfuehrungen.map(vorfuehrung => this.aufbereiten(vorfuehrung))));
   }
 
+  /*wandelt die verschachtelten BE FilmvorfuehrungResponseDto Objekte in
+  flachere FilmvorfuehrungDto Objekte um, die einfacher in der UI verwendet werden können 
+ */
   private aufbereiten(vorfuehrung: BackendFilmvorfuehrung): FilmvorfuehrungDto {
     return {
       filmvorfuehrungId: vorfuehrung.id.uuid,
@@ -50,7 +55,7 @@ export class FilmvorfuehrungService {
       filmlaufzeit: vorfuehrung.filmlaufzeit.minuten,
       geplanterBeginn: vorfuehrung.geplanterBeginn.zeitpunkt,
       tatsaechlicherBeginn: vorfuehrung.tatsaechlicherBeginn?.zeitpunkt ?? '',
-      geplantesEnde: vorfuehrung.geplanterBeginn.zeitpunkt,
+      geplantesEnde: vorfuehrung.geplantesEnde.zeitpunkt,
       saal: vorfuehrung.saal === 'KLEINER_SAAL' ? 'Kleiner Saal' : 'Großer Saal',
       status: vorfuehrung.status,
       werbelaufzeitMinuten: vorfuehrung.werbelaufzeitMinuten.minuten,
