@@ -23,6 +23,8 @@ class FilmvorfuehrungControllerTest {
     private final FilmvorfuehrungController controller =
             new FilmvorfuehrungController(service);
 
+        private Werbelaufzeit werbelaufzeit = new Werbelaufzeit(15);
+
     @Test
     void gibtBetriebstagMitOeffnungszeitenUndFilmvorfuehrungenZurueck() {
 
@@ -36,6 +38,7 @@ class FilmvorfuehrungControllerTest {
                 null,
                 Saal.KLEINER_SAAL,
                 Status.GEPLANT,
+                werbelaufzeit,
                 new Filmtitel("Testfilm"),
                 new Filmlaufzeit(120),
                 Map.of()

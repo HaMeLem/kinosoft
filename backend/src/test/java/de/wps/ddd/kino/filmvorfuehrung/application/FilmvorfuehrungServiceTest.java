@@ -28,6 +28,7 @@ import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Saal;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Status;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.TatsaechlicherBeginn;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.VorfuehrungId;
+import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Werbelaufzeit;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.FilmvorfuehrungResponseDto;
 
 @ExtendWith(MockitoExtension.class)
@@ -50,6 +51,7 @@ class FilmvorfuehrungServiceTest {
     private TatsaechlicherBeginn tatsaechlicherBeginn = null;
     private Saal saal = Saal.KLEINER_SAAL;
     private Status status = Status.GEPLANT;
+    private Werbelaufzeit werbelaufzeit = new Werbelaufzeit(15);
     private FilmId filmId = FilmId.neu();
     private Filmtitel filmtitel = new Filmtitel("Ein Film");
     private Filmlaufzeit filmlaufzeit = new Filmlaufzeit(105);
@@ -77,6 +79,7 @@ class FilmvorfuehrungServiceTest {
             tatsaechlicherBeginn,
             saal,
             status,
+            werbelaufzeit,
             filmtitel,
             filmlaufzeit,
             unterbrechungen

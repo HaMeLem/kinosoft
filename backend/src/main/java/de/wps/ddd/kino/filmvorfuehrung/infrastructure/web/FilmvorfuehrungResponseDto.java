@@ -11,6 +11,7 @@ import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Saal;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Status;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.TatsaechlicherBeginn;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.VorfuehrungId;
+import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Werbelaufzeit;
 
 public record FilmvorfuehrungResponseDto(
     VorfuehrungId id,
@@ -18,6 +19,7 @@ public record FilmvorfuehrungResponseDto(
     TatsaechlicherBeginn tatsaechlicherBeginn,
     Saal saal,
     Status status,
+    Werbelaufzeit werbelaufzeit,
     Filmtitel filmtitel,
     Filmlaufzeit filmlaufzeit,
     Map<UnterbrechungId,Unterbrechung> unterbrechungen

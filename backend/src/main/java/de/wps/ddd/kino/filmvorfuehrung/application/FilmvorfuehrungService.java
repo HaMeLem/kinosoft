@@ -45,6 +45,7 @@ public class FilmvorfuehrungService {
             filmvorfuehrung.getTatsaechlicherBeginn(),
             filmvorfuehrung.getSaal(),
             filmvorfuehrung.getStatus(),
+            filmvorfuehrung.getWerbelaufzeit(),
             film.getFilmtitel(),
             film.getFilmlaufzeit(),
             filmvorfuehrung.getUnterbrechungen()
@@ -90,6 +91,7 @@ public class FilmvorfuehrungService {
                                 vorfuehrung.getTatsaechlicherBeginn(),
                                 vorfuehrung.getSaal(),
                                 vorfuehrung.getStatus(),
+                                vorfuehrung.getWerbelaufzeit(),
                                 film.getFilmtitel(),
                                 film.getFilmlaufzeit(),
                                 vorfuehrung.getUnterbrechungen()
