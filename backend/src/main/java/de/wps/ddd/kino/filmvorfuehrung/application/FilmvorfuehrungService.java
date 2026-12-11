@@ -18,7 +18,6 @@ import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.BetriebstagResponseDto
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.FilmvorfuehrungResponseDto;
 
 
-
 @ApplicationService 
 @Service 
 public class FilmvorfuehrungService {
@@ -37,11 +36,9 @@ public class FilmvorfuehrungService {
             .orElseThrow(() -> new RuntimeException("Vorführung mit der ID " + vorfuehrungId + " nicht gefunden"));
         
         // Holt den Film aus dem Filmrepo
-        FilmId filmId = filmvorfuehrung.getFilmId();
-        Film film = filmRepository.hole(filmId)
-            .orElseThrow(() -> new RuntimeException("Film mit der ID " + filmId + " nicht gefunden"));
-
-        // Fachliche Daten der Filmvorführung zusammenstellen.
+        Film film = holeFilmMitVorfuehrungId(vorfuehrungId);
+        
+        // Gibt das Dto zurück
         FilmvorfuehrungResponseDto dto = new FilmvorfuehrungResponseDto(
             vorfuehrungId,
             filmvorfuehrung.getGeplanterBeginn(),
@@ -103,15 +100,12 @@ public class FilmvorfuehrungService {
                     }
                 })
                 .toList();
-
-
         return new BetriebstagResponseDto(
                 beginn,
                 ende,
                 filmvorfuehrungenBetriebstag
         );
     }
-
 
     public Film holeFilmMitVorfuehrungId(VorfuehrungId vorfuehrungId) {
         Filmvorfuehrung filmvorfuehrung = filmvorfuehrungRepository.hole(vorfuehrungId)
@@ -122,7 +116,6 @@ public class FilmvorfuehrungService {
             .orElseThrow(() -> new RuntimeException("Film mit der ID " + filmId + " nicht gefunden"));
         return film;
     }
-
 
     /* --------------- Unterbrechungen --------------- */
 /*  Für später
