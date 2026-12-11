@@ -51,6 +51,7 @@ class FilmvorfuehrungServiceTest {
     private VorfuehrungId vorfuehrungId = VorfuehrungId.neu();
     private GeplanterBeginn geplanterBeginn = new GeplanterBeginn(LocalDateTime.of(2026,12,9,17,15));
     private TatsaechlicherBeginn tatsaechlicherBeginn = null;
+    private LocalDateTime geplantesEnde = LocalDateTime.of(2026,12,9,19,15);
     private Saal saal = Saal.KLEINER_SAAL;
     private Status status = Status.GEPLANT;
     private Werbelaufzeit werbelaufzeit = new Werbelaufzeit(15);
@@ -81,6 +82,7 @@ class FilmvorfuehrungServiceTest {
             vorfuehrungId,
             geplanterBeginn,
             tatsaechlicherBeginn,
+            geplantesEnde,
             saal,
             status,
             werbelaufzeit,
@@ -137,5 +139,11 @@ class FilmvorfuehrungServiceTest {
         // Act und Assert
         List<Saal> saalListe = filmvorfuehrungService.holeAlleSaele();
         assertThat(saalListe).isEqualTo(alleSaele);
+    }
+
+    @Test
+    void berechneGeplantesEnde_GibtKorrektesErgebnisZurueck(){
+        // Act und Assert
+        assertThat(filmvorfuehrung.geplantesEnde(filmlaufzeit)).isEqualTo(geplantesEnde);
     }
 }

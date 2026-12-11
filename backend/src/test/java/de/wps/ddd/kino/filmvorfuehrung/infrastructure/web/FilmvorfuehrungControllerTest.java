@@ -23,7 +23,8 @@ class FilmvorfuehrungControllerTest {
     private final FilmvorfuehrungController controller =
             new FilmvorfuehrungController(service);
 
-        private Werbelaufzeit werbelaufzeit = new Werbelaufzeit(15);
+    private Werbelaufzeit werbelaufzeit = new Werbelaufzeit(15);
+    private LocalDateTime geplantesEnde = LocalDateTime.of(2026,12,2,10,15);
 
     @Test
     void gibtBetriebstagMitOeffnungszeitenUndFilmvorfuehrungenZurueck() {
@@ -36,6 +37,7 @@ class FilmvorfuehrungControllerTest {
                 VorfuehrungId.neu(),
                 new GeplanterBeginn(datum.atTime(18, 0)),
                 null,
+                geplantesEnde,
                 Saal.KLEINER_SAAL,
                 Status.GEPLANT,
                 werbelaufzeit,

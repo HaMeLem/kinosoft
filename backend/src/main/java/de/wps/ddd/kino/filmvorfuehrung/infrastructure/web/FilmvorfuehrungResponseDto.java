@@ -1,5 +1,6 @@
 package de.wps.ddd.kino.filmvorfuehrung.infrastructure.web;
 
+import java.time.LocalDateTime;
 import java.util.Map;
 
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Filmlaufzeit;
@@ -17,6 +18,7 @@ public record FilmvorfuehrungResponseDto(
     VorfuehrungId id,
     GeplanterBeginn geplanterBeginn,
     TatsaechlicherBeginn tatsaechlicherBeginn,
+    LocalDateTime geplantesEnde,
     Saal saal,
     Status status,
     Werbelaufzeit werbelaufzeit,

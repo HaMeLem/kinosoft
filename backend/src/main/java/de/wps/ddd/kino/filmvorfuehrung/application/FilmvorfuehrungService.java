@@ -45,6 +45,7 @@ public class FilmvorfuehrungService {
             vorfuehrungId,
             filmvorfuehrung.getGeplanterBeginn(),
             filmvorfuehrung.getTatsaechlicherBeginn(),
+            filmvorfuehrung.geplantesEnde(film.getFilmlaufzeit()),
             filmvorfuehrung.getSaal(),
             filmvorfuehrung.getStatus(),
             filmvorfuehrung.getWerbelaufzeit(),
@@ -91,6 +92,7 @@ public class FilmvorfuehrungService {
                                 vorfuehrung.getId(),
                                 vorfuehrung.getGeplanterBeginn(),
                                 vorfuehrung.getTatsaechlicherBeginn(),
+                                vorfuehrung.geplantesEnde(film.getFilmlaufzeit()),
                                 vorfuehrung.getSaal(),
                                 vorfuehrung.getStatus(),
                                 vorfuehrung.getWerbelaufzeit(),
@@ -121,7 +123,7 @@ public class FilmvorfuehrungService {
         return film;
     }
 
-    /* Holt alle Kinosäle */
+    // Holt alle Kinosäle
     public List<Saal> holeAlleSaele(){
         List<Saal> alleSaele = Saal.alleSaele();
         if(alleSaele.isEmpty()){

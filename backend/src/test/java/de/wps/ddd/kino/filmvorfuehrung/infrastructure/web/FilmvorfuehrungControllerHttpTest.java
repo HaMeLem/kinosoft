@@ -13,6 +13,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -32,6 +33,7 @@ class FilmvorfuehrungControllerHttpTest {
     private FilmvorfuehrungService filmvorfuehrungService;
 
     private Werbelaufzeit werbelaufzeit = new Werbelaufzeit(15);
+    private LocalDateTime geplantesEnde = LocalDateTime.of(2026,12,2,10,15);
 
     @Test
     void liefertBetriebstagMitOeffnungszeitenUndVorstellungen() throws Exception {
@@ -46,6 +48,7 @@ class FilmvorfuehrungControllerHttpTest {
                 VorfuehrungId.neu(),
                 new GeplanterBeginn(datum.atTime(18, 0)),
                 null,
+                geplantesEnde,
                 Saal.KLEINER_SAAL,
                 Status.GEPLANT,
                 werbelaufzeit,
