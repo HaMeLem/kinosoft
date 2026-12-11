@@ -17,13 +17,24 @@ interface BackendFilmvorfuehrung {
     unterbrechungsende: { zeitpunkt: string } | null;
   }>;
 }
-
+export interface BetriebstagDto {
+  oeffnet: string;
+  schliesst: string;
+  filmvorfuehrungen: FilmvorfuehrungDto[];
+}
 @Injectable({ providedIn: 'root' })
 export class FilmvorfuehrungService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = '/api/intern/filmvorfuehrungen';
 
+
   holeFilmvorfuehrungen(datum: Date): Observable<FilmvorfuehrungDto[]> {
+    return this.holeBetriebstag(datum).pipe(
+      map(antwort => antwort.filmvorfuehrungen)
+    );
+  }
+
+  holeBetriebstag(datum: Date): Observable<BetriebstagDto> {
     const datumParameter = [
       datum.getFullYear(),
       String(datum.getMonth() + 1).padStart(2, '0'),
@@ -31,11 +42,23 @@ export class FilmvorfuehrungService {
     ].join('-');
 
     return this.http
-      .get<{ filmvorfuehrungen: BackendFilmvorfuehrung[] }>(
+      .get<{
+        oeffnet: string;
+        schliesst: string;
+        filmvorfuehrungen: BackendFilmvorfuehrung[];
+      }>(
         this.apiUrl,
         { params: { datum: datumParameter } }
       )
-      .pipe(map(antwort => antwort.filmvorfuehrungen.map(vorfuehrung => this.aufbereiten(vorfuehrung))));
+      .pipe(
+        map(antwort => ({
+          oeffnet: antwort.oeffnet,
+          schliesst: antwort.schliesst,
+          filmvorfuehrungen: antwort.filmvorfuehrungen.map(
+            vorfuehrung => this.aufbereiten(vorfuehrung)
+          ),
+        }))
+      );
   }
 
   private aufbereiten(vorfuehrung: BackendFilmvorfuehrung): FilmvorfuehrungDto {

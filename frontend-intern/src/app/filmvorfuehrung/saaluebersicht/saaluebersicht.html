@@ -27,7 +27,7 @@
     #zeitplan
     class="zeitplan"
     aria-label="Zeitplan der Kinosäle"
-    [style.--anzahl-stunden]="anzahlStunden"
+    [style.--anzahl-stunden]="anzahlZeitbloecke()"
   >
     <div class="zeitplan-inhalt">
       <div class="zeitachse">
@@ -46,6 +46,7 @@
               <app-filmvorfuehrung-kachel
                 [filmvorfuehrung]="vorfuehrung"
                 [aktuelleZeit]="jetzt()"
+                [betriebstagStart]="oeffnungszeit()"
               ></app-filmvorfuehrung-kachel>
             }
           </div>

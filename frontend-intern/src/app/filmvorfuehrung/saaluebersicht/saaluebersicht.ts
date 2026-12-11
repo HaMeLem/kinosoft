@@ -1,13 +1,17 @@
 import { DatePipe } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { AfterViewInit, Component, DestroyRef, ElementRef, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Saal } from '../dtos/saal';
 import { SaalService } from '../services/saal';
 import { Header } from '../../shared/header/header';
 import { LogoutDialog } from '../../shared/logout-dialog/logout-dialog';
 import { FilmvorfuehrungDto } from '../dtos/filmvorfuehrungDto';
-import { FilmvorfuehrungService } from '../services/filmvorfuehrungService';
+import {
+  BetriebstagDto,
+  FilmvorfuehrungService
+} from '../services/filmvorfuehrungService';
 import { FilmvorfuehrungKachel } from '../filmvorfuehrung-kachel/filmvorfuehrung-kachel';
+import { map, of, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-saaluebersicht',
@@ -17,6 +21,18 @@ import { FilmvorfuehrungKachel } from '../filmvorfuehrung-kachel/filmvorfuehrung
 })
 export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
   private readonly filmvorfuehrungApi = inject(FilmvorfuehrungService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly betriebstagZeiten = signal<BetriebstagDto | null>(null);
+  readonly oeffnungszeit = computed(() => {
+    const zeiten = this.betriebstagZeiten();
+    return zeiten ? new Date(zeiten.oeffnet) : null;
+  });
+
+  readonly schliesszeit = computed(() => {
+    const zeiten = this.betriebstagZeiten();
+    return zeiten ? new Date(zeiten.schliesst) : null;
+  });
 
   @ViewChild('zeitplan', { static: true })
   private zeitplan?: ElementRef<HTMLElement>;
@@ -47,52 +63,144 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
   }
 
   ngOnInit(): void {
-    this.filmvorfuehrungApi.holeFilmvorfuehrungen(this.jetzt()).subscribe({
-      next: vorfuehrungen => this.filmvorfuehrungen.set(vorfuehrungen),
-      error: () => this.ladefehler.set('Filmvorführungen konnten nicht geladen werden.'),
-    });
+    const aktuell = this.jetzt();
+
+    this.filmvorfuehrungApi.holeBetriebstag(aktuell)
+      .pipe(
+        switchMap(heute => {
+          // Nach der heutigen Öffnungszeit gilt der heutige Betriebstag.
+          if (aktuell >= new Date(heute.oeffnet)) {
+            return of(heute);
+          }
+
+          // Vor der Öffnung könnte noch der gestrige Betriebstag laufen.
+          const gestern = new Date(aktuell);
+          gestern.setDate(gestern.getDate() - 1);
+
+          return this.filmvorfuehrungApi.holeBetriebstag(gestern).pipe(
+            map(vortag => {
+              const gehoertZuGestern =
+                aktuell >= new Date(vortag.oeffnet) &&
+                aktuell < new Date(vortag.schliesst);
+
+              return gehoertZuGestern ? vortag : heute;
+            })
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: antwort => {
+          this.betriebstagZeiten.set(antwort);
+          this.filmvorfuehrungen.set(antwort.filmvorfuehrungen);
+          this.ladefehler.set(null);
+          requestAnimationFrame(() => {
+            this.scrolleZurAktuellenUhrzeit();
+          });
+        },
+        error: () => {
+          this.ladefehler.set(
+            'Filmvorführungen konnten nicht geladen werden.'
+          );
+        }
+      });
   }
 
   // Aktuelle Uhrzeit.
   readonly jetzt = signal(new Date());
 
-  // Der Zeitplan beginnt immer am Anfang des Tages.
-  readonly startStunde = 0;
-
-  // 25 Uhrzeiten bilden den gesamten Bereich von 00:00 bis 24:00.
-  readonly anzahlStunden = 25;
   readonly stundenBlockBreitePx = 160;
 
-  // Aktualisiert die Zeitbeschriftungen beim Stundenwechsel.
-  readonly uhrzeiten = computed(() =>
-    Array.from(
-      { length: this.anzahlStunden },
-      (_, index) =>
-        `${String(index).padStart(2, '0')}:00`
-    )
+// Anzahl der Stundenmarkierungen anhand des Betriebstages.
+  readonly anzahlStunden = computed(() => {
+    const oeffnet = this.oeffnungszeit();
+    const schliesst = this.schliesszeit();
+
+    if (!oeffnet || !schliesst) {
+      return 25;
+    }
+
+    const dauerStunden =
+      (schliesst.getTime() - oeffnet.getTime()) / 3_600_000;
+
+    if (!Number.isFinite(dauerStunden) || dauerStunden <= 0) {
+      return 25;
+    }
+
+    return Math.max(2, Math.ceil(dauerStunden) + 1);
+  });
+
+// Anzahl der Zeitblöcke zwischen den Stundenmarkierungen.
+  readonly anzahlZeitbloecke = computed(() =>
+    Math.max(1, this.anzahlStunden() - 1)
   );
 
-  // Berechnet die Position der roten Jetzt-Linie.
+// Stundenbeschriftungen ab der Öffnungszeit.
+  readonly uhrzeiten = computed(() => {
+    const oeffnet = this.oeffnungszeit();
+
+    return Array.from(
+      { length: this.anzahlStunden() },
+      (_, index) => {
+        if (!oeffnet) {
+          return `${String(index).padStart(2, '0')}:00`;
+        }
+
+        const zeit = new Date(
+          oeffnet.getTime() + index * 3_600_000
+        );
+
+        return `${String(zeit.getHours()).padStart(2, '0')}:${String(zeit.getMinutes()).padStart(2, '0')}`;
+      }
+    );
+  });
+
+// Position der roten Jetzt-Linie relativ zur Öffnungszeit.
   readonly jetztPositionPx = computed(() => {
     const aktuell = this.jetzt();
+    const oeffnet = this.oeffnungszeit();
 
-    const stundenSeitBeginn = aktuell.getHours() + aktuell.getMinutes() / 60;
+    const stundenSeitBeginn = oeffnet
+      ? (aktuell.getTime() - oeffnet.getTime()) / 3_600_000
+      : aktuell.getHours() + aktuell.getMinutes() / 60;
 
     return 100 + stundenSeitBeginn * this.stundenBlockBreitePx;
   });
 
-  // Berechnet die Endzeit des angezeigten Zeitraums.
-  readonly endUhrzeit = computed(() => '24:00');
+// Schließzeit für die Anzeige.
+  readonly endUhrzeit = computed(() => {
+    const schliesst = this.schliesszeit();
+
+    return schliesst
+      ? `${String(schliesst.getHours()).padStart(2, '0')}:${String(schliesst.getMinutes()).padStart(2, '0')}`
+      : '24:00';
+  });
 
   ngAfterViewInit(): void {
+    this.scrolleZurAktuellenUhrzeit();
+  }
+
+  private scrolleZurAktuellenUhrzeit(): void {
     const element = this.zeitplan?.nativeElement;
-    if (!element) {
+    const oeffnet = this.oeffnungszeit();
+    const schliesst = this.schliesszeit();
+
+    if (!element || !oeffnet || !schliesst) {
       return;
     }
 
     const aktuell = this.jetzt();
-    const stundeJetzt = aktuell.getHours() + aktuell.getMinutes() / 60;
-    const startPosition = Math.max(0, stundeJetzt - 2.5) * this.stundenBlockBreitePx;
+
+    const innerhalbDerOeffnungszeiten =
+      aktuell >= oeffnet && aktuell < schliesst;
+
+    const stundenSeitBeginn = innerhalbDerOeffnungszeiten
+      ? (aktuell.getTime() - oeffnet.getTime()) / 3_600_000
+      : 0;
+
+    const startPosition =
+      Math.max(0, stundenSeitBeginn - 2.5) *
+      this.stundenBlockBreitePx;
 
     element.scrollLeft = startPosition;
   }

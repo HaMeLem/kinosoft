@@ -31,8 +31,15 @@
 }
 
 .zeitachse {
+  position: relative;
   background-color: #f1f5f9;
   border-bottom: 1px solid #e2e8f0;
+}
+/* Letzte Zeitmarkierung am Ende des Zeitrasters anzeigen. */
+.zeitachse span:last-child {
+  position: absolute;
+  right: 0;
+  text-align: right;
 }
 
 .zeitachse span {

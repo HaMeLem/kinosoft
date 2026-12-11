@@ -1,16 +1,13 @@
-import { DatePipe } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { FilmvorfuehrungDto } from '../dtos/filmvorfuehrungDto';
 
 @Component({
   selector: 'app-filmvorfuehrung-kachel',
-  imports: [DatePipe],
   templateUrl: './filmvorfuehrung-kachel.html',
   styleUrl: './filmvorfuehrung-kachel.css',
   host: {
     class: 'filmvorfuehrung-kachel',
     '[style.left.px]': 'positionPx',
-    '[style.width.px]': 'breitePx',
     '[class.baldiger-start]': 'baldigerStart',
     '[class.ueberfaellig]': 'ueberfaellig',
   },
@@ -21,6 +18,7 @@ export class FilmvorfuehrungKachel {
   @Input() filmvorfuehrung?: FilmvorfuehrungDto;
 
   @Input() aktuelleZeit?: Date;
+  @Input() betriebstagStart: Date | null = null;
 
   // Außerdem unterstützen, falls die Kachel an anderen Stellen
   // einfach mit dem allgemeineren Namen "vorfuehrung" verwendet wird.
@@ -66,7 +64,7 @@ export class FilmvorfuehrungKachel {
   get countdown(): string {
     const differenzMs = this.verbleibendeZeitMs;
 
-    const sekundenGesamt = differenzMs > 0 ? Math.ceil(differenzMs/1000) : Math.floor(Math.abs(differenzMs) / 1000);
+    const sekundenGesamt = differenzMs > 0 ? Math.ceil(differenzMs / 1000) : Math.floor(Math.abs(differenzMs) / 1000);
 
     const minuten = Math.floor(sekundenGesamt / 60);
     const sekunden = sekundenGesamt % 60;
@@ -94,34 +92,50 @@ export class FilmvorfuehrungKachel {
   }
 
 
+  private berechnePosition(beginn: string): number {
+    const start = new Date(beginn);
+
+    if (this.betriebstagStart) {
+      const differenzMs =
+        start.getTime() - this.betriebstagStart.getTime();
+
+      return differenzMs / 3_600_000 * this.stundenBlockBreitePx;
+    }
+
+    // Bisheriges Verhalten, solange keine Betriebszeiten vorliegen.
+    const stunde = start.getHours() + start.getMinutes() / 60;
+    return stunde * this.stundenBlockBreitePx;
+  }
+
   get positionPx(): number {
     if (!this.filmvorfuehrung) {
       return 0;
     }
 
-    const beginn = new Date(this.filmvorfuehrung.geplanterBeginn);
-    const stunde = beginn.getHours() + beginn.getMinutes() / 60;
-    return stunde * this.stundenBlockBreitePx;
+    return this.berechnePosition(
+      this.filmvorfuehrung.geplanterBeginn
+    );
   }
-/*
-  get breitePx(): number {
-    if (!this.filmvorfuehrung) {
-      return 0;
-    }
-
-    const beginn = new Date(this.filmvorfuehrung.geplanterBeginn);
-    const ende = new Date(this.filmvorfuehrung.geplantesEnde);
-    const dauerMs = Math.max(0, ende.getTime() - beginn.getTime());
-    return dauerMs / 3_600_000 * this.stundenBlockBreitePx;
-  }
-
- */
 
   positionFuerVorfuehrung(vorfuehrung: FilmvorfuehrungDto): number {
-    const beginn = new Date(vorfuehrung.geplanterBeginn);
-    const stunde = beginn.getHours() + beginn.getMinutes() / 60;
-    return stunde * this.stundenBlockBreitePx;
+    return this.berechnePosition(vorfuehrung.geplanterBeginn);
   }
+}
+
+  /*
+    get breitePx(): number {
+      if (!this.filmvorfuehrung) {
+        return 0;
+      }
+
+      const beginn = new Date(this.filmvorfuehrung.geplanterBeginn);
+      const ende = new Date(this.filmvorfuehrung.geplantesEnde);
+      const dauerMs = Math.max(0, ende.getTime() - beginn.getTime());
+      return dauerMs / 3_600_000 * this.stundenBlockBreitePx;
+    }
+
+   */
+
 /*
   breiteFuerVorfuehrung(vorfuehrung: FilmvorfuehrungDto): number {
     const beginn = new Date(vorfuehrung.geplanterBeginn);
@@ -131,7 +145,7 @@ export class FilmvorfuehrungKachel {
   }
 
  */
-}
+
 
 
 /*
