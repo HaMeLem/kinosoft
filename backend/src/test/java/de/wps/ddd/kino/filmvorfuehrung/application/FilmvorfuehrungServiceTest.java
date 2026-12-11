@@ -30,14 +30,22 @@ import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.VorfuehrungId;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.UnterbrechungResponseDto;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.UnterbrechungBeendenRequestDto;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.UnterbrechungBeginnenRequestDto;
+import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmRepository;
+import java.time.LocalDate;
+import java.util.List;
+
+import static org.mockito.Mockito.verifyNoInteractions;
 
 @ExtendWith(MockitoExtension.class)
 class FilmvorfuehrungServiceTest {
 
-    @Mock 
+    @Mock
     private FilmvorfuehrungRepository filmvorfuehrungRepository;
 
-    @InjectMocks 
+    @Mock
+    private FilmRepository filmRepository;
+
+    @InjectMocks
     private FilmvorfuehrungService filmvorfuehrungService;
 
     private UnterbrechungBeginnenRequestDto unterbrechungBeginnenRequestDto;
@@ -61,6 +69,51 @@ class FilmvorfuehrungServiceTest {
         unterbrechungsbeginn1 = new Unterbrechungsbeginn(LocalDateTime.of(2026,11,22,17,20));
         unterbrechungsende1 = new Unterbrechungsende(LocalDateTime.of(2026,11,22,17,22));
     }
+
+    @Test
+    void betriebstagEndetAmFolgetag() {
+        LocalDate datum = LocalDate.of(2026, 12, 2);
+
+        LocalDateTime beginn = datum.atTime(8, 0);
+        LocalDateTime ende = datum.plusDays(1).atTime(3, 0);
+
+        when(filmvorfuehrungRepository.holeImZeitraum(beginn, ende))
+                .thenReturn(List.of());
+
+        var ergebnis = filmvorfuehrungService
+                .holeFilmvorfuehrungenFuerBetriebstag(datum);
+
+        // Prüft die berechneten Öffnungs- und Schließzeiten.
+        assertThat(ergebnis.oeffnet()).isEqualTo(beginn);
+        assertThat(ergebnis.schliesst()).isEqualTo(ende);
+        assertThat(ergebnis.filmvorfuehrungen()).isEmpty();
+
+        verify(filmvorfuehrungRepository).holeImZeitraum(beginn, ende);
+        verifyNoInteractions(filmRepository);
+    }
+
+    @Test
+    void betriebstagFunktioniertAuchAmSonntag() {
+        LocalDate datum = LocalDate.of(2026, 12, 6);
+
+        LocalDateTime beginn = datum.atTime(8, 0);
+        LocalDateTime ende = datum.plusDays(1).atTime(3, 0);
+
+        when(filmvorfuehrungRepository.holeImZeitraum(beginn, ende))
+                .thenReturn(List.of());
+
+        var ergebnis = filmvorfuehrungService
+                .holeFilmvorfuehrungenFuerBetriebstag(datum);
+
+        // Prüft die Zeiten über den Wochenwechsel.
+        assertThat(ergebnis.oeffnet()).isEqualTo(beginn);
+        assertThat(ergebnis.schliesst()).isEqualTo(ende);
+        assertThat(ergebnis.filmvorfuehrungen()).isEmpty();
+
+        verify(filmvorfuehrungRepository).holeImZeitraum(beginn, ende);
+        verifyNoInteractions(filmRepository);
+    }
+
     /*
     @Test 
     void speichereUnterbrechungsbeginn(){

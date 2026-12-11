@@ -16,6 +16,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -65,12 +66,18 @@ class FilmvorfuehrungControllerHttpTest {
                 .andExpect(jsonPath("$.oeffnet").value("2026-12-02T08:00:00"))
                 .andExpect(jsonPath("$.schliesst").value("2026-12-03T03:00:00"))
                 .andExpect(jsonPath("$.filmvorfuehrungen.length()").value(1))
+                .andExpect(jsonPath("$.filmvorfuehrungen[0].id.uuid")
+                        .value(vorfuehrung.id().uuid().toString()))
                 .andExpect(jsonPath("$.filmvorfuehrungen[0].filmtitel.titel")
                         .value("Testfilm"))
                 .andExpect(jsonPath("$.filmvorfuehrungen[0].filmlaufzeit.minuten")
                         .value(120))
                 .andExpect(jsonPath("$.filmvorfuehrungen[0].status")
                         .value("GEPLANT"));
+
+        // Prüft, ob der Service das angefragte Datum erhält.
+        verify(filmvorfuehrungService)
+                .holeFilmvorfuehrungenFuerBetriebstag(datum);
     }
 
     @Test
@@ -80,5 +87,8 @@ class FilmvorfuehrungControllerHttpTest {
         mockMvc.perform(get("/api/intern/filmvorfuehrungen")
                         .param("datum", "ungueltig"))
                 .andExpect(status().isBadRequest());
+
     }
+
+
 }
