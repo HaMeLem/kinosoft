@@ -20,6 +20,28 @@ public class FilmvorfuehrungController {
     @GetMapping
     public ResponseEntity<BetriebstagResponseDto> holeFilmvorfuehrungenFuerBetriebstag(
             @RequestParam LocalDate datum) {
-        return ResponseEntity.ok(filmvorfuehrungService.holeFilmvorfuehrungenFuerBetriebstag(datum));
+
+        var betriebstag = filmvorfuehrungService
+                .holeFilmvorfuehrungenFuerBetriebstag(datum);
+
+        var filmvorfuehrungen = betriebstag.filmvorfuehrungen()
+                .stream()
+                .map(daten -> new FilmvorfuehrungResponseDto(
+                        daten.vorfuehrung().getId(),
+                        daten.vorfuehrung().getGeplanterBeginn(),
+                        daten.vorfuehrung().getTatsaechlicherBeginn(),
+                        daten.vorfuehrung().getSaal(),
+                        daten.vorfuehrung().getStatus(),
+                        daten.film().getFilmtitel(),
+                        daten.film().getFilmlaufzeit(),
+                        daten.vorfuehrung().getUnterbrechungen()
+                ))
+                .toList();
+
+        return ResponseEntity.ok(new BetriebstagResponseDto(
+                betriebstag.oeffnet(),
+                betriebstag.schliesst(),
+                filmvorfuehrungen
+        ));
     }
 }
