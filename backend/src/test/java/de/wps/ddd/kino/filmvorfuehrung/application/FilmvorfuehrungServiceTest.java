@@ -134,13 +134,8 @@ class FilmvorfuehrungServiceTest {
 
     @Test 
     void holeAlleSaele_findetSaeleUndGibtSaalListeZurueck(){
-
-    }
-
-    @Test 
-    void holeAlleSaele_findetSaele_GibtSaalListeZurueck(){
         // Act und Assert
         List<Saal> saalListe = filmvorfuehrungService.holeAlleSaele();
         assertThat(saalListe).isEqualTo(alleSaele);
-    }    
+    }
 }
