@@ -3,6 +3,9 @@ package de.wps.ddd.kino.filmvorfuehrung.application;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.NoSuchElementException;
+
+import javax.management.RuntimeErrorException;
 
 import org.springframework.stereotype.Service;
 
@@ -13,6 +16,7 @@ import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmId;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmRepository;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Filmvorfuehrung;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.FilmvorfuehrungRepository;
+import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Saal;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.VorfuehrungId;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.BetriebstagResponseDto;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.FilmvorfuehrungResponseDto;
@@ -117,6 +121,15 @@ public class FilmvorfuehrungService {
         Film film = filmRepository.hole(filmId)
             .orElseThrow(() -> new RuntimeException("Film mit der ID " + filmId + " nicht gefunden"));
         return film;
+    }
+
+    /* Holt alle Kinosäle */
+    public List<Saal> holeAlleSaele(){
+        List<Saal> alleSaele = Saal.alleSaele();
+        if(alleSaele.isEmpty()){
+            throw new NoSuchElementException("Keine Kinosäle vorhanden");
+        }
+        return alleSaele;
     }
 
     /* --------------- Unterbrechungen --------------- */

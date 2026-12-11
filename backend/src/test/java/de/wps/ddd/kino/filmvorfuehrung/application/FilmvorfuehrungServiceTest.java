@@ -1,6 +1,8 @@
 package de.wps.ddd.kino.filmvorfuehrung.application;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -57,7 +59,7 @@ class FilmvorfuehrungServiceTest {
     private Filmlaufzeit filmlaufzeit = new Filmlaufzeit(105);
     private VorfuehrungId falscheVorfuehrungId =  VorfuehrungId.neu();
     private Map<UnterbrechungId,Unterbrechung> unterbrechungen;
-
+    private List<Saal> alleSaele = new ArrayList<>();
 
     @BeforeEach 
     void setUp() {
@@ -68,11 +70,13 @@ class FilmvorfuehrungServiceTest {
             saal, 
             status,
             filmId,
-            unterbrechungen);
+            unterbrechungen
+        );
         film = new Film(
             filmId,
             filmlaufzeit,
-            filmtitel);
+            filmtitel
+        );
         filmvorfuehrungResponseDto = new FilmvorfuehrungResponseDto(
             vorfuehrungId,
             geplanterBeginn,
@@ -84,6 +88,8 @@ class FilmvorfuehrungServiceTest {
             filmlaufzeit,
             unterbrechungen
         );
+        alleSaele.add(Saal.KLEINER_SAAL);
+        alleSaele.add(Saal.GROSSER_SAAL);
     }
 
     @Test 
@@ -125,4 +131,16 @@ class FilmvorfuehrungServiceTest {
         FilmvorfuehrungResponseDto responseDto = filmvorfuehrungService.holeFilmvorfuehrungMitVorfuehrungId(vorfuehrungId);
         assertThat(responseDto).isEqualTo(filmvorfuehrungResponseDto);
     }
+
+    @Test 
+    void holeAlleSaele_findetSaeleUndGibtSaalListeZurueck(){
+
+    }
+
+    @Test 
+    void holeAlleSaele_findetSaele_GibtSaalListeZurueck(){
+        // Act und Assert
+        List<Saal> saalListe = filmvorfuehrungService.holeAlleSaele();
+        assertThat(saalListe).isEqualTo(alleSaele);
+    }    
 }
