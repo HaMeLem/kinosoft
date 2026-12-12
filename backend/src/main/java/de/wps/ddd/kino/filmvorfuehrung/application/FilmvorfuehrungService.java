@@ -140,7 +140,7 @@ public class FilmvorfuehrungService {
         return filmvorfuehrung;
     }
 
-    /* Evtl. benötigt?
+
     public Film holeFilmMitVorfuehrungId(VorfuehrungId vorfuehrungId) {
         Filmvorfuehrung filmvorfuehrung = filmvorfuehrungRepository.hole(vorfuehrungId)
             .orElseThrow(() -> new RuntimeException("Vorführung mit der ID " + vorfuehrungId + " nicht gefunden"));
