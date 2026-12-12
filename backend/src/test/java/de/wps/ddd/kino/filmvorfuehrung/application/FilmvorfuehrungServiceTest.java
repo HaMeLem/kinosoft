@@ -1,10 +1,12 @@
 package de.wps.ddd.kino.filmvorfuehrung.application;
 
-import java.time.LocalDateTime;
+import java.time.*;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import de.wps.ddd.kino.common.error.RessourceNichtGefunden;
+import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.TatsaechlicherBeginn;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,10 +17,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechung;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.UnterbrechungId;
@@ -31,10 +33,8 @@ import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.UnterbrechungResponseD
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.UnterbrechungBeendenRequestDto;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.UnterbrechungBeginnenRequestDto;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmRepository;
-import java.time.LocalDate;
-import java.util.List;
 
-import static org.mockito.Mockito.verifyNoInteractions;
+import java.util.List;
 
 @ExtendWith(MockitoExtension.class)
 class FilmvorfuehrungServiceTest {
@@ -112,6 +112,65 @@ class FilmvorfuehrungServiceTest {
 
         verify(filmvorfuehrungRepository).holeImZeitraum(beginn, ende);
         verifyNoInteractions(filmRepository);
+    }
+
+    @Test
+    void starteFilmvorfuehrungErfolgreich() {
+
+        //Eine VorfuehrungId und einen festen Startzeitpunkt erzeugen.
+        VorfuehrungId vorfuehrungId = new VorfuehrungId(UUID.randomUUID());
+        Clock clock = Clock.fixed(
+                Instant.parse("2026-12-12T14:00:00Z"),
+                ZoneId.of("Europe/Berlin")
+        );
+
+        TatsaechlicherBeginn erwarteterBeginn =
+                new TatsaechlicherBeginn(LocalDateTime.now(clock));
+
+        // Service mit gemockten Repositories und fester Uhrzeit initialisieren
+        FilmvorfuehrungService service = new FilmvorfuehrungService(
+                filmvorfuehrungRepository, filmRepository, clock
+        );
+
+        // Simulieren, dass die Filmvorführung im Repository gefunden wird
+        Filmvorfuehrung filmvorfuehrung = mock(Filmvorfuehrung.class);
+
+        when(filmvorfuehrungRepository.hole(vorfuehrungId))
+                .thenReturn(Optional.of(filmvorfuehrung));
+
+        //Die Filmvorführung über den Service starten
+        Filmvorfuehrung gestarteteVorfuehrung =
+                service.starteFilmvorfuehrung(vorfuehrungId);
+
+        //Überprüfen, dass die Filmvorführung geladen, gestartet und gespeichert wurde
+        verify(filmvorfuehrungRepository).hole(vorfuehrungId);
+        verify(filmvorfuehrung).starte(erwarteterBeginn);
+        verify(filmvorfuehrungRepository).speichere(filmvorfuehrung);
+
+        // Überprüfen, dass die gestartete Filmvorführung zurückgegeben wird
+        assertSame(filmvorfuehrung, gestarteteVorfuehrung);
+    }
+
+    @Test
+    void starteFilmvorfuehrungWennNichtVorhanden() {
+
+        VorfuehrungId vorfuehrungId = new VorfuehrungId(UUID.randomUUID());
+
+        // Simulieren, dass das Repository keine Filmvorführung zur ID findet
+        when(filmvorfuehrungRepository.hole(vorfuehrungId))
+                .thenReturn(Optional.empty());
+
+        // Überprüfen, dass der Service die erwartete Exception wirft
+        assertThrows(
+                RessourceNichtGefunden.class,
+                () -> filmvorfuehrungService.starteFilmvorfuehrung(vorfuehrungId)
+        );
+
+        // Überprüfen, dass das Repository mit der korrekten ID aufgerufen wurde
+        verify(filmvorfuehrungRepository).hole(vorfuehrungId);
+
+        // Überprüfen, dass im Fehlerfall keine Filmvorführung gespeichert wird
+        verify(filmvorfuehrungRepository, never()).speichere(any());
     }
 
     /*
