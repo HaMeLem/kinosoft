@@ -4,7 +4,9 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
+import de.wps.ddd.kino.common.error.GeschaeftsregelVerletzt;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Film;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Filmlaufzeit;
 import org.jmolecules.ddd.annotation.AggregateRoot;
@@ -65,5 +67,22 @@ public class Filmvorfuehrung {
     public LocalDateTime geplantesEnde(Filmlaufzeit filmlaufzeit) {
         LocalDateTime beginn =  this.geplanterBeginn.zeitpunkt();
         return beginn.plusMinutes(filmlaufzeit.minuten() + this.werbelaufzeit.minuten());
+    }
+
+    public void starte(TatsaechlicherBeginn beginn) {
+        // Prüfe, ob tatsächlicher Beginn not null ist
+        Objects.requireNonNull(beginn, "beginn");
+
+        // Nur wenn Status "geplant" ist kann gestartet werden
+        // -> ggf anpassen, wenn andere Use Cases hinzukommen
+        GeschaeftsregelVerletzt.wenn(
+                status != Status.GEPLANT,
+                "Filmvorführung kann nur im Status GEPLANT gestartet werden"
+        );
+
+
+        // Beginn und Status setzen
+        this.tatsaechlicherBeginn = beginn;
+        this.status = Status.LAUFEND;
     }
 }

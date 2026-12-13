@@ -1,10 +1,14 @@
 package de.wps.ddd.kino.filmvorfuehrung.application;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 
+import de.wps.ddd.kino.common.error.RessourceNichtGefunden;
+import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.*;
 import org.springframework.stereotype.Service;
 
 import de.wps.ddd.kino.common.domain.Kinooeffnungszeiten;
@@ -12,12 +16,9 @@ import de.wps.ddd.kino.common.architecture.ApplicationService;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Film;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmId;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmRepository;
-import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Filmvorfuehrung;
-import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.FilmvorfuehrungRepository;
-import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Saal;
-import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.VorfuehrungId;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.BetriebstagResponseDto;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.FilmvorfuehrungResponseDto;
+import org.springframework.transaction.annotation.Transactional;
 
 
 @ApplicationService 
@@ -26,10 +27,12 @@ public class FilmvorfuehrungService {
 
     private final FilmvorfuehrungRepository filmvorfuehrungRepository;
     private final FilmRepository filmRepository;
+    private final Clock clock;
 
-    public FilmvorfuehrungService(FilmvorfuehrungRepository filmvorfuehrungRepository, FilmRepository filmRepository) {
+    public FilmvorfuehrungService(FilmvorfuehrungRepository filmvorfuehrungRepository, FilmRepository filmRepository,  Clock clock) {
         this.filmvorfuehrungRepository = filmvorfuehrungRepository;
         this.filmRepository = filmRepository;
+        this.clock = clock;
     }
 
     public FilmvorfuehrungResponseDto holeFilmvorfuehrungMitVorfuehrungId(VorfuehrungId vorfuehrungId) {
@@ -130,6 +133,35 @@ public class FilmvorfuehrungService {
             throw new NoSuchElementException("Keine Kinosäle vorhanden");
         }
         return alleSaele;
+    }
+
+    /**
+     * Startet eine Filmvorführung zum aktuellen Zeitpunkt (tatsächlicher Beginn)
+     * und speichert ihren Status als laufend.
+     */
+    @Transactional
+    public Filmvorfuehrung starteFilmvorfuehrung(VorfuehrungId vorfuehrungId) {
+
+        // Holt Filmvorführung über ID aus dem Repo
+        Optional<Filmvorfuehrung> filmvorfuehrungOptional =
+                filmvorfuehrungRepository.hole(vorfuehrungId);
+
+        // Löst eine Exception aus, wenn keine Filmvorführung gefunden wurde
+        RessourceNichtGefunden.wenn(
+                filmvorfuehrungOptional.isEmpty(),
+                "Vorführung mit der ID " + vorfuehrungId + " nicht gefunden"
+        );
+
+        Filmvorfuehrung filmvorfuehrung = filmvorfuehrungOptional.get();
+
+        // Ermittelt aktuellen Zeitpunkt -> Value Object des tatsächlichen Beginns
+        TatsaechlicherBeginn beginn =
+                new TatsaechlicherBeginn(LocalDateTime.now(clock));
+
+        // Startet die Filmvorführung über das Domänenobjekt, speichert und return zum Controller
+        filmvorfuehrung.starte(beginn);
+        filmvorfuehrungRepository.speichere(filmvorfuehrung);
+        return filmvorfuehrung;
     }
 
     /* --------------- Unterbrechungen --------------- */
