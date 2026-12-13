@@ -7,6 +7,7 @@ import {
 import { FilmvorfuehrungDto } from '../dtos/filmvorfuehrungDto';
 import { FilmvorfuehrungService } from './filmvorfuehrungService';
 
+
 describe('FilmvorfuehrungService', () => {
   let service: FilmvorfuehrungService;
   let httpMock: HttpTestingController;
@@ -36,8 +37,10 @@ describe('FilmvorfuehrungService', () => {
           id: { uuid: 'b6f7d8f0-04e6-4f97-aeba-df4b013d65f2' },
           geplanterBeginn: { zeitpunkt: '2026-12-09T18:00:00' },
           tatsaechlicherBeginn: null,
+          geplantesEnde: '2026-12-09T20:00:00',
           saal: 'KLEINER_SAAL',
           status: 'GEPLANT',
+          werbelaufzeit: {minuten: 15},
           filmtitel: { titel: 'Backend-Film' },
           filmlaufzeit: { minuten: 120 },
           unterbrechungen: {},
@@ -51,9 +54,11 @@ describe('FilmvorfuehrungService', () => {
         filmtitel: 'Backend-Film',
         filmlaufzeit: 120,
         geplanterBeginn: '2026-12-09T18:00:00',
-        tatsaechlicherBeginn: null,
+        tatsaechlicherBeginn: '',
+        geplantesEnde: '2026-12-09T20:00:00',
         saal: 'Kleiner Saal',
         status: 'GEPLANT',
+        werbelaufzeitMinuten: 15,
       },
     ]);
   });
