@@ -1,11 +1,12 @@
 package de.wps.ddd.kino.filmvorfuehrung.application;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.time.ZoneId;
+import java.util.*;
 
+import de.wps.ddd.kino.common.error.RessourceNichtGefunden;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -14,7 +15,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.*;
 
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Film;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmId;
@@ -145,5 +148,64 @@ class FilmvorfuehrungServiceTest {
     void berechneGeplantesEnde_GibtKorrektesErgebnisZurueck(){
         // Act und Assert
         assertThat(filmvorfuehrung.geplantesEnde(filmlaufzeit)).isEqualTo(geplantesEnde);
+    }
+
+    @Test
+    void starteFilmvorfuehrungErfolgreich() {
+
+        // Eine VorfuehrungId und einen festen Startzeitpunkt erzeugen.
+        VorfuehrungId vorfuehrungId = new VorfuehrungId(UUID.randomUUID());
+        Clock clock = Clock.fixed(
+                Instant.parse("2026-12-12T14:00:00Z"),
+                ZoneId.of("Europe/Berlin")
+        );
+
+        TatsaechlicherBeginn erwarteterBeginn =
+                new TatsaechlicherBeginn(LocalDateTime.now(clock));
+
+        // Service mit gemockten Repositories und fester Uhrzeit initialisieren
+        FilmvorfuehrungService service = new FilmvorfuehrungService(
+                filmvorfuehrungRepository, filmRepository, clock
+        );
+
+        // Simulieren, dass die Filmvorführung im Repository gefunden wird
+        Filmvorfuehrung filmvorfuehrung = mock(Filmvorfuehrung.class);
+
+        when(filmvorfuehrungRepository.hole(vorfuehrungId))
+                .thenReturn(Optional.of(filmvorfuehrung));
+
+        // Die Filmvorführung über den Service starten
+        Filmvorfuehrung gestarteteVorfuehrung =
+                service.starteFilmvorfuehrung(vorfuehrungId);
+
+        // Überprüfen, ob die Filmvorführung geladen, gestartet und gespeichert wurde
+        verify(filmvorfuehrungRepository).hole(vorfuehrungId);
+        verify(filmvorfuehrung).starte(erwarteterBeginn);
+        verify(filmvorfuehrungRepository).speichere(filmvorfuehrung);
+
+        //Überprüfen, ob die gestartete Filmvorführung zurückgegeben wird
+        assertSame(filmvorfuehrung, gestarteteVorfuehrung);
+    }
+
+    @Test
+    void starteFilmvorfuehrungWennNichtVorhanden() {
+
+        VorfuehrungId vorfuehrungId = new VorfuehrungId(UUID.randomUUID());
+
+        // Simulieren, dass das Repository keine Filmvorführung zur ID findet
+        when(filmvorfuehrungRepository.hole(vorfuehrungId))
+                .thenReturn(Optional.empty());
+
+        // Überprüfen, dass der Service die erwartete Exception wirft
+        assertThrows(
+                RessourceNichtGefunden.class,
+                () -> filmvorfuehrungService.starteFilmvorfuehrung(vorfuehrungId)
+        );
+
+        // Überprüfen, dass das Repository mit der korrekten ID aufgerufen wurde
+        verify(filmvorfuehrungRepository).hole(vorfuehrungId);
+
+        // Überprüfen, dass im Fehlerfall keine Filmvorführung gespeichert wird
+        verify(filmvorfuehrungRepository, never()).speichere(any());
     }
 }

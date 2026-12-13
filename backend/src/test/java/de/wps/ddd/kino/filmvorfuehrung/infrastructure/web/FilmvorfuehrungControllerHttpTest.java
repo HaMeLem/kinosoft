@@ -1,5 +1,6 @@
 package de.wps.ddd.kino.filmvorfuehrung.infrastructure.web;
 
+import de.wps.ddd.kino.common.error.RessourceNichtGefunden;
 import de.wps.ddd.kino.filmvorfuehrung.application.FilmvorfuehrungService;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Filmlaufzeit;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Filmtitel;
@@ -16,9 +17,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -86,5 +89,40 @@ class FilmvorfuehrungControllerHttpTest {
         mockMvc.perform(get("/api/intern/filmvorfuehrungen")
                         .param("datum", "ungueltig"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void starteFilmvorfuehrungErfolgreich() throws Exception {
+
+        UUID id = UUID.randomUUID();
+        VorfuehrungId vorfuehrungId = new VorfuehrungId(id);
+
+        mockMvc.perform(
+                        post("/api/intern/filmvorfuehrungen/{vorfuehrungId}/starten", id)
+                )
+                .andExpect(status().isNoContent());
+
+        // Überprüfen, dass der Service genau einmal mit der korrekten ID aufgerufen wurde
+        verify(filmvorfuehrungService).starteFilmvorfuehrung(vorfuehrungId);
+    }
+
+    @Test
+    void starteFilmvorfuehrungWennNichtVorhanden() throws Exception {
+
+        UUID id = UUID.randomUUID();
+        VorfuehrungId vorfuehrungId = new VorfuehrungId(id);
+
+        // Simulieren, dass der Service die angefragte Filmvorführung nicht findet
+        doThrow(RessourceNichtGefunden.class)
+                .when(filmvorfuehrungService)
+                .starteFilmvorfuehrung(vorfuehrungId);
+
+        // Act & Assert
+        mockMvc.perform(
+                        post("/api/intern/filmvorfuehrungen/{vorfuehrungId}/starten", id)
+                )
+                .andExpect(status().isNotFound());
+
+        verify(filmvorfuehrungService).starteFilmvorfuehrung(vorfuehrungId);
     }
 }
