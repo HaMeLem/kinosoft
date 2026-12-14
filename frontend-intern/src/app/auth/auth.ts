@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, catchError, switchMap, tap, throwError } from 'rxjs';
-import { BenutzerSession } from './benutzer-session';
+import { BenutzerSession } from './benutzerSession';
 import { Anwendungsbereich } from './anwendungsbereich';
 
 @Injectable({ providedIn: 'root' })
