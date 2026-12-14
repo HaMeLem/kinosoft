@@ -16,8 +16,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-import de.wps.ddd.kino.filmvorfuehrung.domain.film.Film;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -34,7 +32,6 @@ class FilmvorfuehrungControllerHttpTest {
     @MockitoBean
     private FilmvorfuehrungService filmvorfuehrungService;
 
-
     @Test
     void liefertBetriebstagMitOeffnungszeitenUndVorstellungen() throws Exception {
 
@@ -42,30 +39,25 @@ class FilmvorfuehrungControllerHttpTest {
         var beginn = datum.atTime(8, 0);
         var ende = datum.plusDays(1).atTime(3, 0);
 
-        // Fachliche Testdaten für den Service erstellen.
+        // Eine Beispielvorführung für die API-Antwort erstellen.
         var vorfuehrungId = VorfuehrungId.neu();
-        var vorfuehrung = mock(Filmvorfuehrung.class);
-        var film = mock(Film.class);
 
-        when(vorfuehrung.getId()).thenReturn(vorfuehrungId);
-        when(vorfuehrung.getGeplanterBeginn())
-                .thenReturn(new GeplanterBeginn(datum.atTime(18, 0)));
-        when(vorfuehrung.getSaal()).thenReturn(Saal.KLEINER_SAAL);
-        when(vorfuehrung.getStatus()).thenReturn(Status.GEPLANT);
-        when(vorfuehrung.getUnterbrechungen()).thenReturn(Map.of());
-
-        when(film.getFilmtitel()).thenReturn(new Filmtitel("Testfilm"));
-        when(film.getFilmlaufzeit()).thenReturn(new Filmlaufzeit(120));
-
-        var daten = new FilmvorfuehrungService.FilmvorfuehrungDaten(
-                vorfuehrung, film
+        var vorfuehrung = new FilmvorfuehrungResponseDto(
+                vorfuehrungId,
+                new GeplanterBeginn(datum.atTime(18, 0)),
+                null,
+                Saal.KLEINER_SAAL,
+                Status.GEPLANT,
+                new Filmtitel("Testfilm"),
+                new Filmlaufzeit(120),
+                Map.of()
         );
 
         when(filmvorfuehrungService.holeFilmvorfuehrungenFuerBetriebstag(datum))
-                .thenReturn(new FilmvorfuehrungService.BetriebstagDaten(
+                .thenReturn(new BetriebstagResponseDto(
                         beginn,
                         ende,
-                        List.of(daten)
+                        List.of(vorfuehrung)
                 ));
 
         // Bestehende REST-API weiterhin überprüfen.
@@ -88,7 +80,6 @@ class FilmvorfuehrungControllerHttpTest {
                 .holeFilmvorfuehrungenFuerBetriebstag(datum);
     }
 
-
     @Test
     void ungueltigesDatumLiefertBadRequest() throws Exception {
 
@@ -96,8 +87,5 @@ class FilmvorfuehrungControllerHttpTest {
         mockMvc.perform(get("/api/intern/filmvorfuehrungen")
                         .param("datum", "ungueltig"))
                 .andExpect(status().isBadRequest());
-
     }
-
-
 }
