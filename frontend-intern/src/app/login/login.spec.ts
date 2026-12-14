@@ -3,7 +3,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { Login } from './login';
-import { Auth, BenutzerSession } from '../auth/auth';
+import { Auth } from '../auth/auth';
+import { BenutzerSession } from '../auth/benutzerSession';
 
 describe('Login', () => {
   let component: Login;

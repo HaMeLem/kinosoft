@@ -4,7 +4,8 @@ import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
-import { Auth, BenutzerSession } from './auth';
+import { Auth } from './auth';
+import { BenutzerSession } from './benutzerSession';
 
 describe('Auth', () => {
   let auth: Auth;
