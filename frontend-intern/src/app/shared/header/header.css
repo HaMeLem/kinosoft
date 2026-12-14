@@ -5,14 +5,47 @@
 
 /* Gemeinsamer Header für die interne Anwendung. */
 .app-header {
+  background-color: #ffffff;
+  border-bottom: 1px solid #e8e8e8;
+  box-sizing: border-box;
+}
+
+.header-hauptzeile {
   height: 4rem;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  background-color: #ffffff;
-  border-bottom: 1px solid #e8e8e8;
-  box-sizing: border-box;
+}
+
+.benutzerbereich {
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.125rem;
+  transform: translateY(-50%);
+}
+
+.benutzerzeile {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: #555555;
+}
+
+.benutzer-avatar {
+  flex: none;
+}
+
+.benutzername {
+  max-width: min(10rem, 35vw);
+  overflow: hidden;
+  font-size: 0.70rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* KinoSoft-Logo mittig im Header. */
@@ -34,23 +67,9 @@
   color: #8a8a8a;
 }
 
-.benutzername {
-  position: absolute;
-  right: 4.5rem;
-  max-width: 8rem;
-  overflow: hidden;
-  color: #555555;
-  font-size: 0.8125rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* Gemeinsame Button-Eigenschaften. */
 .menue-button,
 .logout-button {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
   width: 2.5rem;
   height: 2.5rem;
   display: flex;
@@ -64,12 +83,18 @@
 }
 
 .menue-button {
+  position: absolute;
+  top: 50%;
   left: 1rem;
   font-size: 1.25rem;
+  transform: translateY(-50%);
 }
 
 .logout-button {
-  right: 1rem;
+  width: 2rem;
+  height: 1.75rem;
+  border: 0;
+  background-color: transparent;
 }
 
 .menue-button:hover,

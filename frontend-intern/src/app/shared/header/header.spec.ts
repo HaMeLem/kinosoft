@@ -31,6 +31,16 @@ describe('Header', () => {
     expect(element.querySelector('a.app-logo')).not.toBeNull();
   });
 
+  it('zeigt Benutzername und Avatar in der Benutzerzeile ohne Hallo-Text', () => {
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelector('.benutzerzeile')).not.toBeNull();
+    expect(element.querySelector('.benutzer-avatar')).not.toBeNull();
+    expect(element.querySelector('.benutzername')?.textContent?.trim()).toBe('manager');
+    expect(element.querySelector('.benutzerzeile')?.textContent).not.toContain('Hallo');
+    expect(element.querySelector('.benutzerbereich .logout-button')).not.toBeNull();
+  });
+
   it('macht das Logo bei nur einem verfügbaren Bereich nicht zum Startseiten-Link', () => {
     component.auth.benutzer.set({
       benutzername: 'sabine',
