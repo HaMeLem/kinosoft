@@ -28,6 +28,17 @@ describe('Header', () => {
 
     expect(element.textContent).toContain('KinoSoft');
     expect(element.textContent).toContain('Intern');
+    expect(element.querySelector('a.app-logo')).not.toBeNull();
+  });
+
+  it('macht das Logo bei nur einem verfügbaren Bereich nicht zum Startseiten-Link', () => {
+    component.auth.benutzer.set({
+      benutzername: 'sabine',
+      authorities: ['EINLASSKONTROLLE'],
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('a.app-logo')).toBeNull();
   });
 
   it('zeigt den Menü-Button standardmäßig nicht an', () => {

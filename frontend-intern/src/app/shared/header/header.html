@@ -13,10 +13,17 @@
     </button>
   }
 
-  <div class="app-logo">
-    <strong>KinoSoft</strong>
-    <span>Intern</span>
-  </div>
+  @if (auth.berechtigteBereiche().length > 1) {
+    <a class="app-logo" routerLink="/startseite" aria-label="Zur Startseite">
+      <strong>KinoSoft</strong>
+      <span>Intern</span>
+    </a>
+  } @else {
+    <div class="app-logo">
+      <strong>KinoSoft</strong>
+      <span>Intern</span>
+    </div>
+  }
   @if (auth.benutzer(); as benutzer) {
     <span class="benutzername">{{ "Hallo " + benutzer.benutzername }}</span>
   }

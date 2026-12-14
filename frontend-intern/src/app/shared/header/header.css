@@ -20,6 +20,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  color: inherit;
+  text-decoration: none;
 }
 
 .app-logo strong {
