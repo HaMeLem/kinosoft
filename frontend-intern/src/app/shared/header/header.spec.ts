@@ -61,6 +61,17 @@ describe('Header', () => {
     expect(emitSpy).toHaveBeenCalled();
   });
 
+  it('blendet den Menü-Button bei nur einem verfügbaren Bereich aus', () => {
+    component.auth.benutzer.set({
+      benutzername: 'sabine',
+      authorities: ['EINLASSKONTROLLE'],
+    });
+    fixture.componentRef.setInput('menueAnzeigen', true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.menue-button')).toBeNull();
+  });
+
   it('zeigt das Hauptmenü, wenn es geöffnet ist', () => {
     fixture.componentRef.setInput('menueAnzeigen', true);
     fixture.componentRef.setInput('menueOffen', true);

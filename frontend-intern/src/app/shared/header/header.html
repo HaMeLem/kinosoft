@@ -1,5 +1,5 @@
 <header class="app-header">
-  @if (menueAnzeigen()) {
+  @if (menueAnzeigen() && auth.berechtigteBereiche().length > 1) {
     <button
       class="menue-button"
       type="button"
@@ -28,7 +28,7 @@
     <span class="benutzername">{{ "Hallo " + benutzer.benutzername }}</span>
   }
 
-  @if (menueAnzeigen() && menueOffen()) {
+  @if (menueAnzeigen() && menueOffen() && auth.berechtigteBereiche().length > 1) {
     <nav id="hauptmenue" class="hauptmenue" aria-label="Hauptmenü">
       @if (auth.hatBerechtigung('EINLASSKONTROLLE') && !routeIstAktiv('/scanner')) {
         <a routerLink="/scanner">Einlasskontrolle</a>
