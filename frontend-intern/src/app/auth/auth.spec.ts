@@ -55,6 +55,32 @@ describe('Auth', () => {
     expect(auth.hatBerechtigung('WOCHENPLANUNG')).toBeTrue();
   });
 
+  it('liefert nur Bereiche, für die der Benutzer berechtigt ist', () => {
+    auth.benutzer.set({
+      benutzername: 'sabine',
+      authorities: ['EINLASSKONTROLLE'],
+    });
+
+    expect(auth.berechtigteBereiche()).toEqual([
+      {
+        titel: 'Einlasskontrolle',
+        route: '/scanner',
+        berechtigung: 'EINLASSKONTROLLE',
+      },
+    ]);
+    expect(auth.startziel()).toBe('/scanner');
+  });
+
+  it('führt Benutzer mit mehreren verfügbaren Bereichen zur Startseite', () => {
+    auth.benutzer.set({
+      benutzername: 'manager',
+      authorities: ['EINLASSKONTROLLE', 'FILMVORFUEHRUNG', 'WOCHENPLANUNG'],
+    });
+
+    expect(auth.berechtigteBereiche().length).toBe(2);
+    expect(auth.startziel()).toBe('/startseite');
+  });
+
   it('meldet ab und entfernt den lokalen Session-Benutzer', () => {
     auth.benutzer.set({ benutzername: 'sabine', authorities: ['EINLASSKONTROLLE'] });
     auth.abmelden().subscribe();

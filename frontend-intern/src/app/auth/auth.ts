@@ -1,16 +1,26 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, catchError, switchMap, tap, throwError } from 'rxjs';
-
-export interface BenutzerSession {
-  benutzername: string;
-  authorities: string[];
-}
+import { BenutzerSession } from './benutzer-session';
+import { Anwendungsbereich } from './anwendungsbereich';
 
 @Injectable({ providedIn: 'root' })
 export class Auth {
   private readonly http = inject(HttpClient);
   private readonly basisUrl = '/api/intern/auth';
+
+  // Hardcoded, da die Berechtigungen bekannt sind und sich selten ändern.
+  private readonly bereiche: Anwendungsbereich[] = [
+    {
+      titel: 'Einlasskontrolle',
+      route: '/scanner',
+      berechtigung: 'EINLASSKONTROLLE' },
+    {
+      titel: 'Filmvorführungen verwalten',
+      route: '/saaluebersicht',
+      berechtigung: 'FILMVORFUEHRUNG',
+    },
+  ];
 
   readonly benutzer = signal<BenutzerSession | null>(null);
 
@@ -41,6 +51,17 @@ export class Auth {
 
   hatBerechtigung(berechtigung: string): boolean {
     return this.benutzer()?.authorities.includes(berechtigung) ?? false;
+  }
+
+  // Wichtig zum Filtern für Anzeigeoptionen und Routing
+  berechtigteBereiche(): Anwendungsbereich[] {
+    return this.bereiche.filter((bereich) => this.hatBerechtigung(bereich.berechtigung));
+  }
+
+  // Bestimmt ob Startseite angezeigt wird oder nicht.
+  startziel(): string {
+    const bereiche = this.berechtigteBereiche();
+    return bereiche.length === 1 ? bereiche[0].route : '/startseite';
   }
 
   abmelden(): Observable<void> {
