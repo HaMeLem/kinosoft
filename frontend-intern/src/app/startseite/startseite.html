@@ -1,0 +1,16 @@
+<main class="startseite">
+  <app-header (abmelden)="abmeldungOffen.set(true)"></app-header>
+
+  <section class="startseite-inhalt" aria-labelledby="startseite-titel">
+    <h1 id="startseite-titel">Was möchtest du tun?</h1>
+    <nav class="startseite-links" aria-label="Verfügbare Bereiche">
+      @for (bereich of auth.berechtigteBereiche(); track bereich.route) {
+        <a class="startseite-link" [routerLink]="bereich.route">{{ bereich.titel }}</a>
+      }
+    </nav>
+  </section>
+
+  @if (abmeldungOffen()) {
+    <app-logout-dialog (schliessen)="abmeldungOffen.set(false)"></app-logout-dialog>
+  }
+</main>
