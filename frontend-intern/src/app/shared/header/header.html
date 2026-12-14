@@ -14,6 +14,7 @@
       </button>
     }
 
+    <!-- Menü und Logo-Link gibt es nur, wenn ein Wechsel zwischen mehreren Bereichen möglich ist. -->
     @if (auth.berechtigteBereiche().length > 1) {
       <a class="app-logo" routerLink="/startseite" aria-label="Zur Startseite">
         <strong>KinoSoft</strong>

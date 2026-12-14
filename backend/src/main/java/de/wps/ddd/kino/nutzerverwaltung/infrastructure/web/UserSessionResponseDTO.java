@@ -13,6 +13,7 @@ public record UserSessionResponseDTO(String benutzername, List<String> authoriti
                 authentication.getName(),
                 authentication.getAuthorities().stream()
                         .map(authority -> authority.getAuthority())
+                        // Nur fachliche App-Rechte an das Frontend geben, keine Spring-internen Authorities.
                         .filter(authority -> Arrays.stream(Berechtigung.values())
                                 .anyMatch(berechtigung -> berechtigung.name().equals(authority)))
                         .toList()

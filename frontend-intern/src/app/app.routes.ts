@@ -9,6 +9,7 @@ import { Startseite } from './startseite/startseite';
 export const routes: Routes = [
   { path: '', component: Login },
   { path: 'startseite', component: Startseite},
+  // Die Route-Metadaten ("berechtigung") werden vom berechtigungsGuard ausgewertet.
   { path: 'scanner', component: Scanner, canActivate: [berechtigungsGuard], data: { berechtigung: 'EINLASSKONTROLLE' } },
   { path: 'ergebnis', component: Ergebnis, canActivate: [berechtigungsGuard], data: { berechtigung: 'EINLASSKONTROLLE' } },
   { path: 'saaluebersicht', component: Saaluebersicht, canActivate: [berechtigungsGuard], data: { berechtigung: 'FILMVORFUEHRUNG' } },

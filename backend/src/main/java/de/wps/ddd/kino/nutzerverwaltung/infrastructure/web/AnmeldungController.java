@@ -26,6 +26,7 @@ public class AnmeldungController {
     private final AnmeldungService anmeldungService;
     private final SecurityContextRepository securityContextRepository;
 
+    // Der Token wird als Cookie ausgegeben und vom Frontend für zustandsändernde Requests zurückgesendet.
     @GetMapping("/csrf")
     public CsrfTokenResponseDTO csrfToken(CsrfToken csrfToken) {
         return new CsrfTokenResponseDTO(csrfToken.getToken());
@@ -43,6 +44,8 @@ public class AnmeldungController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Anmeldung fehlgeschlagen");
         }
 
+        // Der eigene Login-Endpunkt muss den SecurityContext explizit speichern,
+        // damit Spring Security die Anmeldung auch bei nachfolgenden Requests erkennt.
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);
@@ -51,6 +54,7 @@ public class AnmeldungController {
         return UserSessionResponseDTO.aus(authentication);
     }
 
+    // Wird beim Laden der Anwendung verwendet, um den Zustand einer bestehenden Session wiederherzustellen.
     @GetMapping("/session")
     public UserSessionResponseDTO session(Authentication authentication) {
         return UserSessionResponseDTO.aus(authentication);

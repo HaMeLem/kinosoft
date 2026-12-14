@@ -16,6 +16,7 @@ import java.util.List;
 @Profile("demo")
 class DemoBenutzerKonfiguration {
 
+    // Die Trainingskonten leben nur im Speicher (nicht-persistent) und werden ausschließlich im demo-Profil angelegt.
     @Bean
     InMemoryUserDetailsManager demoBenutzerManager() {
         return new InMemoryUserDetailsManager();
@@ -37,6 +38,9 @@ class DemoBenutzerKonfiguration {
 
     private UserDetails benutzer(String benutzername, Berechtigung... berechtigungen) {
         return User.withUsername(benutzername)
+                // {noop} ist bewusst nur für die nicht-produktiven Demo-Passwörter vorgesehen.
+                // Es weist Spring Security an, das Passwort ohne Hash-Verfahren als Klartext zu behandeln.
+                // Passwort-Encryption ist bewusst nicht umgesetzt, da die Software primär DDD und nicht Security demonstriert.
                 .password("{noop}pass")
                 .authorities(Arrays.stream(berechtigungen)
                         .map(Enum::name)

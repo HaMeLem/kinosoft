@@ -3,14 +3,13 @@ import { CanActivateFn, Router } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 import { Auth } from './auth';
 
+// Reiner Komfort für die Navigation, keine Sicherheitsgrenze: geschützte Daten sichert das Backend ab.
 export const berechtigungsGuard: CanActivateFn = (route) => {
   const auth = inject(Auth);
   const router = inject(Router);
-  // Berechtigungen werden als Metdaten der Route gesetzt,
-  // sodass diese aus der Route heraus abgefragt werden können.
+  // Die benötigte Berechtigung wird als Metadatum in app.routes.ts an der Route hinterlegt.
   const berechtigung = route.data['berechtigung'] as string;
 
-  // Simple Prüfung im Frontend reicht aus, aufgrund Absicherung konkreter Daten über die Endpunkte im Backend.
   const zugriffErlauben = () =>
     auth.hatBerechtigung(berechtigung) ? true : router.createUrlTree(['/']);
 
@@ -18,6 +17,7 @@ export const berechtigungsGuard: CanActivateFn = (route) => {
     return zugriffErlauben();
   }
 
+  // Nach einem Reload ist das Signal leer; dann wird die noch aktive Backend-Session einmal geladen.
   return auth.sessionLaden().pipe(
     map(zugriffErlauben),
     catchError(() => of(router.createUrlTree(['/']))),

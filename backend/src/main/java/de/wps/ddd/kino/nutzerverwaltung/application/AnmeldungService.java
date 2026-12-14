@@ -12,6 +12,7 @@ public class AnmeldungService {
 
     private final AuthenticationManager authenticationManager;
 
+    // Spring Security prüft damit Benutzername und Passwort gegen den konfigurierten UserDetailsService.
     public Authentication anmelden(String benutzername, String passwort) {
         return authenticationManager.authenticate(
                 UsernamePasswordAuthenticationToken.unauthenticated(benutzername, passwort));

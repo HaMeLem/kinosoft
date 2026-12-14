@@ -9,7 +9,8 @@ export class Auth {
   private readonly http = inject(HttpClient);
   private readonly basisUrl = '/api/intern/auth';
 
-  // Hardcoded, da die Berechtigungen bekannt sind und sich selten ändern.
+  // Zuordnung der unterstützten internen Ansichten zu ihren Berechtigungen.
+  // Diese Liste steuert nur Navigation und Anzeige; die API prüft die Rechte serverseitig erneut.
   private readonly bereiche: Anwendungsbereich[] = [
     {
       titel: 'Einlasskontrolle',
@@ -22,9 +23,12 @@ export class Auth {
     },
   ];
 
+  // Das Backend hält die Anmeldung in einer Session; Angular speichert kein Authentifizierungs-Token.
+  // Der zwischengespeicherte Benutzerzustand vermeidet Session-Abfragen bei jeder Navigation.
   readonly benutzer = signal<BenutzerSession | null>(null);
 
   anmelden(benutzername: string, passwort: string): Observable<BenutzerSession> {
+    // Erst CSRF-Cookie beziehen, dann den zustandsändernden Login-Request senden.
     return this.http.get(`${this.basisUrl}/csrf`, { withCredentials: true }).pipe(
       switchMap(() =>
         this.http.post<BenutzerSession>(
@@ -38,6 +42,7 @@ export class Auth {
   }
 
   sessionLaden(): Observable<BenutzerSession> {
+    // Nach einem Reload ist das Signal leer, die Browser-Session kann aber noch gültig sein.
     return this.http
       .get<BenutzerSession>(`${this.basisUrl}/session`, { withCredentials: true })
       .pipe(
@@ -53,7 +58,7 @@ export class Auth {
     return this.benutzer()?.authorities.includes(berechtigung) ?? false;
   }
 
-  // Wichtig zum Filtern für Anzeigeoptionen und Routing
+  // Wichtig zum Filtern von Menüoptionen und Routing.
   berechtigteBereiche(): Anwendungsbereich[] {
     return this.bereiche.filter((bereich) => this.hatBerechtigung(bereich.berechtigung));
   }
