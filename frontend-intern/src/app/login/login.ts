@@ -27,12 +27,7 @@ export class Login {
     }
 
     this.auth.anmelden(this.benutzername.trim(), this.passwort).subscribe({
-      next: (benutzer) => {
-        const ziel = benutzer.authorities.includes('EINLASSKONTROLLE')
-          ? '/scanner'
-          : '/saaluebersicht';
-        void this.router.navigateByUrl(ziel);
-      },
+      next: () => void this.router.navigateByUrl(this.auth.startziel()),
       error: (fehler: HttpErrorResponse) => {
         this.fehlermeldung = fehler.status === 401
           ? 'Benutzername oder Passwort ist falsch.'
