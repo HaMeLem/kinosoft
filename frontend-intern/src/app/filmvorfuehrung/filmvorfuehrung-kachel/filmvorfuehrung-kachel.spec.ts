@@ -9,7 +9,7 @@ describe('FilmvorfuehrungKachel', () => {
 
   const JETZT = new Date(2026, 10, 23, 12, 0, 0);
 
-  function filmErstellen(sekunden: number): FilmvorfuehrungDto {
+  function filmErstellen(sekunden: number, tatsaechlicherBeginn = ''): FilmvorfuehrungDto {
     const beginn = new Date(JETZT.getTime() + sekunden * 1000);
     const ende = new Date(beginn.getTime() + 2 * 60 * 60 * 1000);
 
@@ -18,9 +18,11 @@ describe('FilmvorfuehrungKachel', () => {
       filmtitel: 'Film A',
       filmlaufzeit: 105,
       geplanterBeginn: beginn.toISOString(),
-      tatsaechlicherBeginn: null,
+      geplantesEnde: ende.toISOString(),
+      tatsaechlicherBeginn,
       saal: 'Kleiner Saal',
       status: 'GEPLANT',
+      werbelaufzeitMinuten: 15,
     };
   }
 
@@ -79,4 +81,27 @@ describe('FilmvorfuehrungKachel', () => {
     expect(component.countdown).toBe('00:00');
   });
 
+  // Ergänzende Tests für die Anzeige des Werbeblocks
+  it('zeigt den Werbeblock mit W bei gesetztem tatsächlichem Beginn', () => {
+  component.filmvorfuehrung = filmErstellen(0, JETZT.toISOString());
+  fixture.detectChanges();
+
+  const werbeblock = fixture.nativeElement.querySelector('.werbeblock');
+  expect(werbeblock).not.toBeNull();
+  expect(werbeblock.textContent.trim()).toBe('W');
+  //prüft die Farbänderung , ohne Abhängigkeit von der genauer Schreibweise im Browser
+  const farbwerte = getComputedStyle(werbeblock).backgroundColor
+  .match(/[\d.]+/g)
+  ?.map(Number);
+
+expect(farbwerte?.slice(0, 3)).toEqual([197, 174, 227]);
+expect(farbwerte?.[3]).toBeCloseTo(128 / 255, 2);
+});
+
+it('zeigt keinen Werbeblock ohne tatsächlichen Beginn', () => {
+  component.filmvorfuehrung = filmErstellen(0);
+  fixture.detectChanges();
+
+  expect(fixture.nativeElement.querySelector('.werbeblock')).toBeNull();
+});
 });

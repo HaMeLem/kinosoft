@@ -9,12 +9,12 @@ interface BackendFilmvorfuehrung {
   id: { uuid: string };
   geplanterBeginn: { zeitpunkt: string };
   tatsaechlicherBeginn: { zeitpunkt: string } | null;
-  geplantesEnde: { zeitpunkt: string };
+  geplantesEnde: string ;
   saal: 'KLEINER_SAAL' | 'GROSSER_SAAL';
   status: string;
   filmtitel: { titel: string };
   filmlaufzeit: { minuten: number };
-  werbelaufzeitMinuten: {minuten: number};
+  werbelaufzeit: {minuten: number};
   /*
   unterbrechungen: Record<string, {
     unterbrechungId: { uuid: string };
@@ -55,10 +55,10 @@ export class FilmvorfuehrungService {
       filmlaufzeit: vorfuehrung.filmlaufzeit.minuten,
       geplanterBeginn: vorfuehrung.geplanterBeginn.zeitpunkt,
       tatsaechlicherBeginn: vorfuehrung.tatsaechlicherBeginn?.zeitpunkt ?? '',
-      geplantesEnde: vorfuehrung.geplantesEnde.zeitpunkt,
+      geplantesEnde: vorfuehrung.geplantesEnde,
       saal: vorfuehrung.saal === 'KLEINER_SAAL' ? 'Kleiner Saal' : 'Großer Saal',
       status: vorfuehrung.status,
-      werbelaufzeitMinuten: vorfuehrung.werbelaufzeitMinuten.minuten,
+      werbelaufzeitMinuten: vorfuehrung.werbelaufzeit.minuten,
     };
   }
 }
