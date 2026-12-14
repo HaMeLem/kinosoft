@@ -11,7 +11,9 @@ export const berechtigungsGuard: CanActivateFn = (route) => {
   const berechtigung = route.data['berechtigung'] as string;
 
   const zugriffErlauben = () =>
-    auth.hatBerechtigung(berechtigung) ? true : router.createUrlTree(['/']);
+    auth.hatBerechtigung(berechtigung)
+      ? true
+      : router.createUrlTree(['/zugriff-verweigert']);
 
   if (auth.benutzer() !== null) {
     return zugriffErlauben();
