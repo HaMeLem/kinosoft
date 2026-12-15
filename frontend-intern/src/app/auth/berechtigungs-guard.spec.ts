@@ -16,10 +16,12 @@ describe('berechtigungsGuard', () => {
       benutzername: 'sabine',
       authorities: ['EINLASSKONTROLLE'],
     });
+    const route = new ActivatedRouteSnapshot();
+    route.data = { berechtigung: 'FILMVORFUEHRUNG' };
 
     const result = TestBed.runInInjectionContext(() =>
       berechtigungsGuard(
-        { data: { berechtigung: 'FILMVORFUEHRUNG' } } as ActivatedRouteSnapshot,
+        route,
         { url: '/saaluebersicht' } as RouterStateSnapshot,
       ),
     );
@@ -33,10 +35,12 @@ describe('berechtigungsGuard', () => {
       benutzername: 'sabine',
       authorities: ['EINLASSKONTROLLE'],
     });
+    const route = new ActivatedRouteSnapshot();
+    route.data = { berechtigung: 'EINLASSKONTROLLE' };
 
     const result = TestBed.runInInjectionContext(() =>
       berechtigungsGuard(
-        { data: { berechtigung: 'EINLASSKONTROLLE' } } as ActivatedRouteSnapshot,
+        route,
         { url: '/scanner' } as RouterStateSnapshot,
       ),
     );
