@@ -1,8 +1,10 @@
 import { Component, Input } from '@angular/core';
 import { FilmvorfuehrungDto } from '../dtos/filmvorfuehrungDto';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-filmvorfuehrung-kachel',
+  imports: [DatePipe],
   templateUrl: './filmvorfuehrung-kachel.html',
   styleUrl: './filmvorfuehrung-kachel.css',
   host: {
@@ -10,6 +12,7 @@ import { FilmvorfuehrungDto } from '../dtos/filmvorfuehrungDto';
     '[style.left.px]': 'positionPx',
     '[class.baldiger-start]': 'baldigerStart',
     '[class.ueberfaellig]': 'ueberfaellig',
+    '[style.width.px]': 'breitePx',
   },
 })
 export class FilmvorfuehrungKachel {
@@ -117,6 +120,64 @@ export class FilmvorfuehrungKachel {
     );
   }
 
+  get breitePx(): number {
+    if (!this.filmvorfuehrung) {
+      return 0;
+    }
+    if(!this.filmvorfuehrung.tatsaechlicherBeginn)
+      //wenn Filmvorfuehrung noch nicht gestartet
+    {
+    const beginn = new Date(this.filmvorfuehrung.geplanterBeginn);
+    const ende = new Date(this.filmvorfuehrung.geplantesEnde);
+    const dauerMs = Math.max(0, ende.getTime() - beginn.getTime());
+    return dauerMs / 3_600_000 * this.stundenBlockBreitePx;
+    }
+    const dauerMinuten = this.filmvorfuehrung.filmlaufzeit + this.filmvorfuehrung.werbelaufzeitMinuten ;
+    // rechnet Minuten in Pixel um
+    return Math.max(0, dauerMinuten) / 60 * this.stundenBlockBreitePx;
+    /* auskommentiert beim Merge von dev in feature/us4.2
+    return this.berechnePosition(
+      this.filmvorfuehrung.geplanterBeginn
+    ); */
+  }
+
+  // Erweiterung zur Berechnung der Werbelaufzeit
+
+  get werbungEndetUm(): number | null {
+    if (!this.filmvorfuehrung?.tatsaechlicherBeginn) {
+      return null;
+    }
+
+    return new Date(this.filmvorfuehrung.tatsaechlicherBeginn).getTime()
+      + this.filmvorfuehrung.werbelaufzeitMinuten * 60_000;
+  }
+    // DateObjekt mit tatsächlichem Beginn erstellen
+    // getTime()holt den Zeitstempel (in Millisekunden) von DateObjekt mit tatsächlichem Beginn
+    //Werbelaufzeit in Minuten wird in Millisekunden umgerechnet
+
+
+    // Berechnet die Breite des Werbeblocks in Pixeln
+  get werbungBreitePx(): number {
+    const vorfuehrung = this.filmvorfuehrung;
+
+    if (!vorfuehrung?.tatsaechlicherBeginn) {
+      return 0;
+    }
+
+  return Math.max(0, vorfuehrung.werbelaufzeitMinuten)
+    / 60
+    * this.stundenBlockBreitePx;
+    }
+
+//Berechnet den Platz für den Text hinter dem Werbeblock in Pixeln, wenn tats. Beginn gesetzt ist
+  get werbungTextVersatzPx(): number {
+    if (!this.filmvorfuehrung?.tatsaechlicherBeginn) {
+    return 0;
+    }
+
+    return this.werbungBreitePx;
+    }
+
   positionFuerVorfuehrung(vorfuehrung: FilmvorfuehrungDto): number {
     return this.berechnePosition(vorfuehrung.geplanterBeginn);
   }
@@ -147,6 +208,13 @@ export class FilmvorfuehrungKachel {
  */
 
 
+/*
+diese Kachel erweitern um Zeitpunkt zu berechnen, an dem Werbung endet
+Werbeblock beginnt, ab dem tatsächlicher Beginn auf jetzt gesetzt wird
+html und css anpassen, um Werbeblock visuell darzustellen
+Werbeblock soll in Kachel lila erscheinen und mit einem "W" gekennzeichnet sein
+zusätzlich soll das innere der Kachel "Film A",... sich in dem Filmblock befinden (nicht im Werbungsblock)
+*/
 
 /*
  Komponente, die die Kacheln mit den Filmvorführungen präsentiert

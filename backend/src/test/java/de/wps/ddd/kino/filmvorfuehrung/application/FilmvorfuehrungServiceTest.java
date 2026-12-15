@@ -1,6 +1,7 @@
 package de.wps.ddd.kino.filmvorfuehrung.application;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +34,7 @@ import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Saal;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Status;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.TatsaechlicherBeginn;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.VorfuehrungId;
+import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Werbelaufzeit;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.FilmvorfuehrungResponseDto;
 
 @ExtendWith(MockitoExtension.class)
@@ -53,14 +55,16 @@ class FilmvorfuehrungServiceTest {
     private VorfuehrungId vorfuehrungId = VorfuehrungId.neu();
     private GeplanterBeginn geplanterBeginn = new GeplanterBeginn(LocalDateTime.of(2026,12,9,17,15));
     private TatsaechlicherBeginn tatsaechlicherBeginn = null;
+    private LocalDateTime geplantesEnde = LocalDateTime.of(2026,12,9,19,15);
     private Saal saal = Saal.KLEINER_SAAL;
     private Status status = Status.GEPLANT;
+    private Werbelaufzeit werbelaufzeit = new Werbelaufzeit(15);
     private FilmId filmId = FilmId.neu();
     private Filmtitel filmtitel = new Filmtitel("Ein Film");
     private Filmlaufzeit filmlaufzeit = new Filmlaufzeit(105);
     private VorfuehrungId falscheVorfuehrungId =  VorfuehrungId.neu();
     private Map<UnterbrechungId,Unterbrechung> unterbrechungen;
-
+    private List<Saal> alleSaele = new ArrayList<>();
 
     @BeforeEach 
     void setUp() {
@@ -71,21 +75,27 @@ class FilmvorfuehrungServiceTest {
             saal, 
             status,
             filmId,
-            unterbrechungen);
+            unterbrechungen
+        );
         film = new Film(
             filmId,
             filmlaufzeit,
-            filmtitel);
+            filmtitel
+        );
         filmvorfuehrungResponseDto = new FilmvorfuehrungResponseDto(
             vorfuehrungId,
             geplanterBeginn,
             tatsaechlicherBeginn,
+            geplantesEnde,
             saal,
             status,
+            werbelaufzeit,
             filmtitel,
             filmlaufzeit,
             unterbrechungen
         );
+        alleSaele.add(Saal.KLEINER_SAAL);
+        alleSaele.add(Saal.GROSSER_SAAL);
     }
 
     @Test 
@@ -128,6 +138,18 @@ class FilmvorfuehrungServiceTest {
         assertThat(responseDto).isEqualTo(filmvorfuehrungResponseDto);
     }
 
+    @Test 
+    void holeAlleSaele_findetSaeleUndGibtSaalListeZurueck(){
+        // Act und Assert
+        List<Saal> saalListe = filmvorfuehrungService.holeAlleSaele();
+        assertThat(saalListe).isEqualTo(alleSaele);
+    }
+
+    @Test
+    void berechneGeplantesEnde_GibtKorrektesErgebnisZurueck(){
+        // Act und Assert
+        assertThat(filmvorfuehrung.geplantesEnde(filmlaufzeit)).isEqualTo(geplantesEnde);
+    }
     @Test
     void betriebstagEndetAmFolgetag() {
         LocalDate datum = LocalDate.of(2026, 12, 2);

@@ -6,10 +6,7 @@ import { SaalService } from '../services/saal';
 import { Header } from '../../shared/header/header';
 import { LogoutDialog } from '../../shared/logout-dialog/logout-dialog';
 import { FilmvorfuehrungDto } from '../dtos/filmvorfuehrungDto';
-import {
-  BetriebstagDto,
-  FilmvorfuehrungService
-} from '../services/filmvorfuehrungService';
+import { BetriebstagDto, FilmvorfuehrungService } from '../services/filmvorfuehrungService';
 import { FilmvorfuehrungKachel } from '../filmvorfuehrung-kachel/filmvorfuehrung-kachel';
 import { map, of, switchMap } from 'rxjs';
 
@@ -95,6 +92,7 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
           this.betriebstagZeiten.set(antwort);
           this.filmvorfuehrungen.set(antwort.filmvorfuehrungen);
           this.ladefehler.set(null);
+
           requestAnimationFrame(() => {
             this.scrolleZurAktuellenUhrzeit();
           });

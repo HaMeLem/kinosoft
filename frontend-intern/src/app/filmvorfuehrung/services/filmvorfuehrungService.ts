@@ -7,26 +7,24 @@ interface BackendFilmvorfuehrung {
   id: { uuid: string };
   geplanterBeginn: { zeitpunkt: string };
   tatsaechlicherBeginn: { zeitpunkt: string } | null;
+  geplantesEnde: string;
   saal: 'KLEINER_SAAL' | 'GROSSER_SAAL';
   status: string;
   filmtitel: { titel: string };
   filmlaufzeit: { minuten: number };
-  unterbrechungen: Record<string, {
-    unterbrechungId: { uuid: string };
-    unterbrechungsbeginn: { zeitpunkt: string };
-    unterbrechungsende: { zeitpunkt: string } | null;
-  }>;
+  werbelaufzeit: { minuten: number };
 }
+
 export interface BetriebstagDto {
   oeffnet: string;
   schliesst: string;
   filmvorfuehrungen: FilmvorfuehrungDto[];
 }
+
 @Injectable({ providedIn: 'root' })
 export class FilmvorfuehrungService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = '/api/intern/filmvorfuehrungen';
-
 
   holeFilmvorfuehrungen(datum: Date): Observable<FilmvorfuehrungDto[]> {
     return this.holeBetriebstag(datum).pipe(
@@ -68,8 +66,10 @@ export class FilmvorfuehrungService {
       filmlaufzeit: vorfuehrung.filmlaufzeit.minuten,
       geplanterBeginn: vorfuehrung.geplanterBeginn.zeitpunkt,
       tatsaechlicherBeginn: vorfuehrung.tatsaechlicherBeginn?.zeitpunkt ?? null,
+      geplantesEnde: vorfuehrung.geplantesEnde,
       saal: vorfuehrung.saal === 'KLEINER_SAAL' ? 'Kleiner Saal' : 'Großer Saal',
       status: vorfuehrung.status,
+      werbelaufzeitMinuten: vorfuehrung.werbelaufzeit.minuten,
     };
   }
 }

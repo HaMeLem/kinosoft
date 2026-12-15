@@ -13,6 +13,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -38,6 +39,7 @@ class FilmvorfuehrungControllerHttpTest {
         LocalDate datum = LocalDate.of(2026, 12, 2);
         var beginn = datum.atTime(8, 0);
         var ende = datum.plusDays(1).atTime(3, 0);
+        LocalDateTime geplantesEnde = LocalDateTime.of(2026,12,2,20,15);
 
         // Eine Beispielvorführung für die API-Antwort erstellen.
         var vorfuehrungId = VorfuehrungId.neu();
@@ -46,8 +48,10 @@ class FilmvorfuehrungControllerHttpTest {
                 vorfuehrungId,
                 new GeplanterBeginn(datum.atTime(18, 0)),
                 null,
+                geplantesEnde,
                 Saal.KLEINER_SAAL,
                 Status.GEPLANT,
+                new Werbelaufzeit(15),
                 new Filmtitel("Testfilm"),
                 new Filmlaufzeit(120),
                 Map.of()

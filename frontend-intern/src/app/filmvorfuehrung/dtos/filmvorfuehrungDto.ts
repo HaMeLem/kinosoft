@@ -7,7 +7,10 @@ export interface FilmvorfuehrungDto {
   filmtitel: string;
   filmlaufzeit: number;
   geplanterBeginn: string;
+  geplantesEnde: string;
   tatsaechlicherBeginn: string | null;
+  //Unterbrechungen: number;
   saal: string;
   status: string;
+  werbelaufzeitMinuten: number;
 }

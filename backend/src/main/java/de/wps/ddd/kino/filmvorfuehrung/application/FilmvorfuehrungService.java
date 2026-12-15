@@ -4,10 +4,9 @@ import java.util.Map;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.NoSuchElementException;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import de.wps.ddd.kino.common.domain.Kinooeffnungszeiten;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.BetriebstagResponseDto;
@@ -15,16 +14,12 @@ import de.wps.ddd.kino.common.architecture.ApplicationService;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Film;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmId;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmRepository;
-import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechung;
-import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.UnterbrechungId;
-import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechungsende;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Filmvorfuehrung;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.FilmvorfuehrungRepository;
+import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Saal;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.VorfuehrungId;
+import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.BetriebstagResponseDto;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.FilmvorfuehrungResponseDto;
-import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.UnterbrechungResponseDto;
-import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.UnterbrechungBeendenRequestDto;
-import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.UnterbrechungBeginnenRequestDto;
 
 
 @ApplicationService 
@@ -52,8 +47,10 @@ public class FilmvorfuehrungService {
             vorfuehrungId,
             filmvorfuehrung.getGeplanterBeginn(),
             filmvorfuehrung.getTatsaechlicherBeginn(),
+            filmvorfuehrung.geplantesEnde(film.getFilmlaufzeit()),
             filmvorfuehrung.getSaal(),
             filmvorfuehrung.getStatus(),
+            filmvorfuehrung.getWerbelaufzeit(),
             film.getFilmtitel(),
             film.getFilmlaufzeit(),
             filmvorfuehrung.getUnterbrechungen()
@@ -92,13 +89,15 @@ public class FilmvorfuehrungService {
                 .map(vorfuehrung -> {
                     Film film = holeFilmMitVorfuehrungId(vorfuehrung.getId());
 
-                    if (vorfuehrung.geplantesEnde(film.getFilmlaufzeit()).isBefore(finalEnde)) {
+                    if(vorfuehrung.geplantesEnde(film.getFilmlaufzeit()).isBefore(finalEnde)) {
                         return new FilmvorfuehrungResponseDto(
                                 vorfuehrung.getId(),
                                 vorfuehrung.getGeplanterBeginn(),
                                 vorfuehrung.getTatsaechlicherBeginn(),
+                                vorfuehrung.geplantesEnde(film.getFilmlaufzeit()),
                                 vorfuehrung.getSaal(),
                                 vorfuehrung.getStatus(),
+                                vorfuehrung.getWerbelaufzeit(),
                                 film.getFilmtitel(),
                                 film.getFilmlaufzeit(),
                                 vorfuehrung.getUnterbrechungen()
@@ -108,7 +107,6 @@ public class FilmvorfuehrungService {
                     }
                 })
                 .toList();
-
         return new BetriebstagResponseDto(
                 beginn,
                 ende,
@@ -124,6 +122,15 @@ public class FilmvorfuehrungService {
         Film film = filmRepository.hole(filmId)
             .orElseThrow(() -> new RuntimeException("Film mit der ID " + filmId + " nicht gefunden"));
         return film;
+    }
+
+    // Holt alle Kinosäle
+    public List<Saal> holeAlleSaele(){
+        List<Saal> alleSaele = Saal.alleSaele();
+        if(alleSaele.isEmpty()){
+            throw new NoSuchElementException("Keine Kinosäle vorhanden");
+        }
+        return alleSaele;
     }
 
     /* --------------- Unterbrechungen --------------- */

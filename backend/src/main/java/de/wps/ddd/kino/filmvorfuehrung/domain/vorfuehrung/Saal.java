@@ -1,5 +1,8 @@
 package de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /*
@@ -19,5 +22,12 @@ public enum Saal {
 
     public int wert() {
         return wert;
+    }
+    
+    public static List<Saal> alleSaele(){
+        List<Saal> alleSaele = new ArrayList<>();
+        alleSaele.add(KLEINER_SAAL);
+        alleSaele.add(GROSSER_SAAL);
+        return alleSaele;
     }
 }

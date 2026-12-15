@@ -19,6 +19,7 @@ describe('Saaluebersicht', () => {
         provideRouter([]),
         {
           provide: FilmvorfuehrungService,
+
           useValue: {
             holeBetriebstag: () => of({
               oeffnet: '2026-11-18T08:00:00',
