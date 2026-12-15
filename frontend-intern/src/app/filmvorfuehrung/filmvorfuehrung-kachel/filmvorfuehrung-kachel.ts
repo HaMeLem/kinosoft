@@ -4,7 +4,6 @@ import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-filmvorfuehrung-kachel',
-  imports: [DatePipe],
   templateUrl: './filmvorfuehrung-kachel.html',
   styleUrl: './filmvorfuehrung-kachel.css',
   host: {
@@ -120,7 +119,7 @@ export class FilmvorfuehrungKachel {
     );
   }
 
-  get breitePx(): number {
+  get positionPx(): number {
     if (!this.filmvorfuehrung) {
       return 0;
     }

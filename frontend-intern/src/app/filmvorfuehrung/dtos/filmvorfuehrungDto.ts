@@ -5,6 +5,7 @@
 export interface FilmvorfuehrungDto {
   filmvorfuehrungId: string;
   filmtitel: string;
+  filmlaufzeit: number;
   geplanterBeginn: string;
   geplantesEnde: string;
   tatsaechlicherBeginn: string | null;

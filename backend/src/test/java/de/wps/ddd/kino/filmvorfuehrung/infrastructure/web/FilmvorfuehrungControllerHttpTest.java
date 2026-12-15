@@ -1,6 +1,5 @@
 package de.wps.ddd.kino.filmvorfuehrung.infrastructure.web;
 
-import de.wps.ddd.kino.einlasskontrolle.domain.GeplanteEndzeit;
 import de.wps.ddd.kino.filmvorfuehrung.application.FilmvorfuehrungService;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Filmlaufzeit;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Filmtitel;
