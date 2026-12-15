@@ -7,7 +7,6 @@ import {
 import { FilmvorfuehrungDto } from '../dtos/filmvorfuehrungDto';
 import { FilmvorfuehrungService } from './filmvorfuehrungService';
 
-
 describe('FilmvorfuehrungService', () => {
   let service: FilmvorfuehrungService;
   let httpMock: HttpTestingController;

@@ -20,16 +20,40 @@ interface BackendFilmvorfuehrung {
     unterbrechungId: { uuid: string };
     unterbrechungsbeginn: { zeitpunkt: string };
     unterbrechungsende: { zeitpunkt: string } | null;
-  }>;
-
-   */
+  }>; */
 }
-
+export interface BetriebstagDto {
+  oeffnet: string;
+  schliesst: string;
+  filmvorfuehrungen: FilmvorfuehrungDto[];
+}
 @Injectable({ providedIn: 'root' })
 export class FilmvorfuehrungService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = '/api/intern/filmvorfuehrungen';
 
+/* auskommentiert beim Merge von dev in feature/us4.2
+  holeFilmvorfuehrungen(datum: Date): Observable<FilmvorfuehrungDto[]> {
+    return this.holeBetriebstag(datum).pipe(
+      map(antwort => antwort.filmvorfuehrungen)
+    );
+  }
+
+  holeBetriebstag(datum: Date): Observable<BetriebstagDto> {
+    const datumParameter = [
+      datum.getFullYear(),
+      String(datum.getMonth() + 1).padStart(2, '0'),
+      String(datum.getDate()).padStart(2, '0'),
+    ].join('-');
+
+    return this.http
+      .get<{ filmvorfuehrungen: BackendFilmvorfuehrung[] }>(
+        this.apiUrl,
+        { params: { datum: datumParameter } }
+      )
+      .pipe(map(antwort => antwort.filmvorfuehrungen.map(vorfuehrung => this.aufbereiten(vorfuehrung))));
+  }
+*/
   holeFilmvorfuehrungen(datum: Date): Observable<FilmvorfuehrungDto[]> {
     const datumParameter = [
       datum.getFullYear(),
@@ -45,9 +69,29 @@ export class FilmvorfuehrungService {
       .pipe(map(antwort => antwort.filmvorfuehrungen.map(vorfuehrung => this.aufbereiten(vorfuehrung))));
   }
 
-  /*wandelt die verschachtelten BE FilmvorfuehrungResponseDto Objekte in
+/*wandelt die verschachtelten BE FilmvorfuehrungResponseDto Objekte in
   flachere FilmvorfuehrungDto Objekte um, die einfacher in der UI verwendet werden können 
  */
+/* auskommentiert beim Merge von dev in feature/us4.2
+      .get<{
+        oeffnet: string;
+        schliesst: string;
+        filmvorfuehrungen: BackendFilmvorfuehrung[];
+      }>(
+        this.apiUrl,
+        { params: { datum: datumParameter } }
+      )
+      .pipe(
+        map(antwort => ({
+          oeffnet: antwort.oeffnet,
+          schliesst: antwort.schliesst,
+          filmvorfuehrungen: antwort.filmvorfuehrungen.map(
+            vorfuehrung => this.aufbereiten(vorfuehrung)
+          ),
+        }))
+      );
+  }
+*/
   private aufbereiten(vorfuehrung: BackendFilmvorfuehrung): FilmvorfuehrungDto {
     return {
       filmvorfuehrungId: vorfuehrung.id.uuid,

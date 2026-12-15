@@ -9,6 +9,8 @@ export interface FilmvorfuehrungDto {
   geplantesEnde: string;
   // geplantes Ende kommt glaube ich weg, stattdessen:
   tatsaechlicherBeginn: string;
+  /* auskommentiert beim Merge von dev in feature/us4.2
+  tatsaechlicherBeginn: string | null; */
   filmlaufzeit: number;
   //Unterbrechungen: number;
   saal: string;

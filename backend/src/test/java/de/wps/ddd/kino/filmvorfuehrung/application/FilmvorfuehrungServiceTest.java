@@ -2,9 +2,13 @@ package de.wps.ddd.kino.filmvorfuehrung.application;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -146,4 +150,44 @@ class FilmvorfuehrungServiceTest {
         // Act und Assert
         assertThat(filmvorfuehrung.geplantesEnde(filmlaufzeit)).isEqualTo(geplantesEnde);
     }
+    @Test
+    void betriebstagEndetAmFolgetag() {
+        LocalDate datum = LocalDate.of(2026, 12, 2);
+        LocalDateTime beginn = datum.atTime(8, 0);
+        LocalDateTime ende = datum.plusDays(1).atTime(3, 0);
+
+        when(filmvorfuehrungRepository.holeImZeitraum(beginn, ende))
+                .thenReturn(List.of());
+
+        var ergebnis = filmvorfuehrungService
+                .holeFilmvorfuehrungenFuerBetriebstag(datum);
+
+        assertThat(ergebnis.oeffnet()).isEqualTo(beginn);
+        assertThat(ergebnis.schliesst()).isEqualTo(ende);
+        assertThat(ergebnis.filmvorfuehrungen()).isEmpty();
+
+        verify(filmvorfuehrungRepository).holeImZeitraum(beginn, ende);
+        verifyNoInteractions(filmRepository);
+    }
+
+    @Test
+    void betriebstagFunktioniertAuchAmSonntag() {
+        LocalDate datum = LocalDate.of(2026, 12, 6);
+        LocalDateTime beginn = datum.atTime(8, 0);
+        LocalDateTime ende = datum.plusDays(1).atTime(3, 0);
+
+        when(filmvorfuehrungRepository.holeImZeitraum(beginn, ende))
+                .thenReturn(List.of());
+
+        var ergebnis = filmvorfuehrungService
+                .holeFilmvorfuehrungenFuerBetriebstag(datum);
+
+        assertThat(ergebnis.oeffnet()).isEqualTo(beginn);
+        assertThat(ergebnis.schliesst()).isEqualTo(ende);
+        assertThat(ergebnis.filmvorfuehrungen()).isEmpty();
+
+        verify(filmvorfuehrungRepository).holeImZeitraum(beginn, ende);
+        verifyNoInteractions(filmRepository);
+    }
+
 }

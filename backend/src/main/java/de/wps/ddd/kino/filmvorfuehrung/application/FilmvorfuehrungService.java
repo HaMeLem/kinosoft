@@ -1,5 +1,6 @@
 package de.wps.ddd.kino.filmvorfuehrung.application;
 
+import java.util.Map;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -100,8 +101,7 @@ public class FilmvorfuehrungService {
                                 film.getFilmlaufzeit(),
                                 vorfuehrung.getUnterbrechungen()
                         );
-                    }
-                    else {
+                    } else {
                         return null;
                     }
                 })
