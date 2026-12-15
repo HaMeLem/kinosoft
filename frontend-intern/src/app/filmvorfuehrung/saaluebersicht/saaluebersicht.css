@@ -31,8 +31,15 @@
 }
 
 .zeitachse {
+  position: relative;
   background-color: #f1f5f9;
   border-bottom: 1px solid #e2e8f0;
+}
+/* Letzte Zeitmarkierung am Ende des Zeitrasters anzeigen. */
+.zeitachse span:last-child {
+  position: absolute;
+  right: 0;
+  text-align: right;
 }
 
 .zeitachse span {
@@ -125,7 +132,7 @@
 }
 
 .saaluebersicht > .zeitplan {
-  margin: 0 32px 32px;
+  margin: 0 32px 8px;
 }
 
 /* Überschrift und aktuelle Zeitinformationen. */
@@ -149,6 +156,11 @@
   color: #8a8a8a;
 }
 
+.ladefehler {
+  margin: 0 2rem 1rem;
+  color: #b91c1c;
+}
+
 .zeitinfo {
   display: flex;
   flex-direction: column;
@@ -167,6 +179,41 @@
   font-weight: 600;
   color: #202326;
 }
+/* Navigation unterhalb der Saalübersicht. */
+.zeitnavigation {
+  display: flex;
+  justify-content: center;
+  margin: 0 2rem 1.5rem;
+}
+
+/* Button zum Zurückspringen zur aktuellen Uhrzeit. */
+.zur-aktuellen-zeit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.75rem;
+  background-color: #ffffff;
+  color: #334155;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+.zur-aktuellen-zeit:hover {
+  background-color: #f1f5f9;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+}
+
+.zur-aktuellen-zeit:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
 
 /* Anpassung für kleinere Bildschirme. */
 @media (max-width: 700px) {
@@ -177,6 +224,10 @@
     padding: 1.25rem 0.5rem 1rem;
   }
 
+  .ladefehler {
+    margin: 0 0.5rem 1rem;
+  }
+
   .zeitinfo {
     align-items: flex-start;
     text-align: left;
@@ -185,5 +236,33 @@
   .saaluebersicht > .zeitplan {
     width: calc(100% - 1rem);
     margin: 0 0.5rem 1.5rem;
+  }
+  /* Button zum Zurückspringen zur aktuellen Uhrzeit. */
+  .zur-aktuellen-zeit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.75rem;
+    background-color: #ffffff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    transition: background-color 0.2s, box-shadow 0.2s;
+  }
+
+  .zur-aktuellen-zeit:hover {
+    background-color: #f1f5f9;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .zur-aktuellen-zeit:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
   }
 }

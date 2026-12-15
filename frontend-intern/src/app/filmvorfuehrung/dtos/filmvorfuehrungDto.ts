@@ -3,10 +3,11 @@
  * Status und Saal können ggf auch als Enum dargestellt werden.
  */
 export interface FilmvorfuehrungDto {
-  filmvorfuehrungId: number;
+  filmvorfuehrungId: string;
   filmtitel: string;
+  filmlaufzeit: number;
   geplanterBeginn: string;
-  geplantesEnde: string;
+  tatsaechlicherBeginn: string | null;
   saal: string;
   status: string;
 }

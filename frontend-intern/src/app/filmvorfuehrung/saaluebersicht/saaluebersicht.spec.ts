@@ -2,7 +2,9 @@ import { registerLocaleData } from '@angular/common';
 import localeDe from '@angular/common/locales/de';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { Saaluebersicht } from './saaluebersicht';
+import { FilmvorfuehrungService } from '../services/filmvorfuehrungService';
 
 registerLocaleData(localeDe);
 
@@ -13,11 +15,27 @@ describe('Saaluebersicht', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Saaluebersicht],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        {
+          provide: FilmvorfuehrungService,
+          useValue: {
+            holeBetriebstag: () => of({
+              oeffnet: '2026-11-18T08:00:00',
+              schliesst: '2026-11-19T03:00:00',
+              filmvorfuehrungen: [],
+            }),
+          },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Saaluebersicht);
     component = fixture.componentInstance;
+
+   // Feste Testzeit, damit der Test unabhängig von der echten Uhrzeit ist.
+    component.jetzt.set(new Date(2026, 10, 18, 14, 30));
+
     fixture.detectChanges();
 
   });
@@ -34,13 +52,16 @@ describe('Saaluebersicht', () => {
     expect(saele[1].textContent).toContain('Großer Saal');
   });
 
-  it('soll den ganzen Tag von 00 bis 24 Uhr anzeigen', () => {
-    const uhrzeiten = fixture.nativeElement.querySelectorAll('.zeitachse span');
+  it('soll die Zeitachse von 08 bis 03 Uhr am Folgetag anzeigen', () => {
+    const uhrzeiten =
+      fixture.nativeElement.querySelectorAll('.zeitachse span');
 
-    // 25 Uhrzeiten plus die Spaltenüberschrift "Saal".
-    expect(uhrzeiten.length).toBe(26);
-    expect(uhrzeiten[1].textContent).toBe('00:00');
-    expect(uhrzeiten[25].textContent).toBe('24:00');
+    // 20 Zeitmarkierungen plus die Überschrift "Saal".
+    expect(uhrzeiten.length).toBe(21);
+    expect(uhrzeiten[1].textContent).toBe('08:00');
+    expect(uhrzeiten[20].textContent).toBe('03:00');
+
+    expect(component.anzahlZeitbloecke()).toBe(19);
   });
 
   it('soll den Ausloggen-Dialog öffnen und schließen', () => {
@@ -55,17 +76,61 @@ describe('Saaluebersicht', () => {
     expect(fixture.nativeElement.querySelector('.logout-dialog')).toBeNull();
   });
 
-  it('soll die aktuelle Position auf der 24-Stunden-Achse aktualisieren', () => {
+  it('soll die aktuelle Position relativ zur Oeffnungszeit aktualisieren', () => {
     component.jetzt.set(new Date(2026, 10, 18, 14, 30));
     fixture.detectChanges();
 
-    expect(component.uhrzeiten()[0]).toBe('00:00');
-    expect(component.endUhrzeit()).toBe('24:00');
-    expect(component.jetztPositionPx()).toBe(2420);
+    expect(component.uhrzeiten()[0]).toBe('08:00');
+    expect(component.endUhrzeit()).toBe('03:00');
+    expect(component.jetztPositionPx()).toBe(1140);
 
     component.jetzt.set(new Date(2026, 10, 18, 15, 0));
     fixture.detectChanges();
 
-    expect(component.jetztPositionPx()).toBe(2500);
+    expect(component.jetztPositionPx()).toBe(1220);
+  });
+
+  it('soll den Zurueckspringen-Button nur bei Bedarf anzeigen', () => {
+    const zeitplan: HTMLElement =
+      fixture.nativeElement.querySelector('.zeitplan');
+
+    // Feste sichtbare Breite für den Test.
+    Object.defineProperty(zeitplan, 'clientWidth', {
+      configurable: true,
+      value: 800,
+    });
+
+    // Jetzt-Linie ist sichtbar.
+    zeitplan.scrollLeft = 640;
+    zeitplan.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector('.zur-aktuellen-zeit')
+    ).toBeNull();
+
+    // Nach links scrollen: Jetzt-Linie ist nicht mehr sichtbar.
+    zeitplan.scrollLeft = 0;
+    zeitplan.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+
+    const button: HTMLButtonElement | null =
+      fixture.nativeElement.querySelector('.zur-aktuellen-zeit');
+
+    expect(button).not.toBeNull();
+
+    // Button anklicken: Zur aktuellen Uhrzeit zurückspringen.
+    button?.click();
+
+    // Scroll-Ereignis im Test ausdrücklich auslösen.
+    zeitplan.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+
+    expect(zeitplan.scrollLeft).toBe(640);
+
+    // Danach soll der Button wieder verschwinden.
+    expect(
+      fixture.nativeElement.querySelector('.zur-aktuellen-zeit')
+    ).toBeNull();
   });
 });

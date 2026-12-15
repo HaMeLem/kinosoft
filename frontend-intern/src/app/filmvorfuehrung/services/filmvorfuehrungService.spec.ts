@@ -1,0 +1,60 @@
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import { FilmvorfuehrungDto } from '../dtos/filmvorfuehrungDto';
+import { FilmvorfuehrungService } from './filmvorfuehrungService';
+
+describe('FilmvorfuehrungService', () => {
+  let service: FilmvorfuehrungService;
+  let httpMock: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    service = TestBed.inject(FilmvorfuehrungService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpMock.verify());
+
+  it('fragt den Betriebstag ab und mappt die Backend-Daten auf das Anzeige-DTO', () => {
+    let ergebnis: FilmvorfuehrungDto[] = [];
+
+    service.holeFilmvorfuehrungen(new Date(2026, 11, 9)).subscribe(vorfuehrungen => {
+      ergebnis = vorfuehrungen;
+    });
+
+    const anfrage = httpMock.expectOne('/api/intern/filmvorfuehrungen?datum=2026-12-09');
+    expect(anfrage.request.method).toBe('GET');
+    anfrage.flush({
+      filmvorfuehrungen: [
+        {
+          id: { uuid: 'b6f7d8f0-04e6-4f97-aeba-df4b013d65f2' },
+          geplanterBeginn: { zeitpunkt: '2026-12-09T18:00:00' },
+          tatsaechlicherBeginn: null,
+          saal: 'KLEINER_SAAL',
+          status: 'GEPLANT',
+          filmtitel: { titel: 'Backend-Film' },
+          filmlaufzeit: { minuten: 120 },
+          unterbrechungen: {},
+        },
+      ],
+    });
+
+    expect(ergebnis).toEqual([
+      {
+        filmvorfuehrungId: 'b6f7d8f0-04e6-4f97-aeba-df4b013d65f2',
+        filmtitel: 'Backend-Film',
+        filmlaufzeit: 120,
+        geplanterBeginn: '2026-12-09T18:00:00',
+        tatsaechlicherBeginn: null,
+        saal: 'Kleiner Saal',
+        status: 'GEPLANT',
+      },
+    ]);
+  });
+});

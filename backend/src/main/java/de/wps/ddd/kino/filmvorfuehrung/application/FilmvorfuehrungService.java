@@ -1,11 +1,16 @@
 package de.wps.ddd.kino.filmvorfuehrung.application;
 
 import java.util.Map;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import de.wps.ddd.kino.common.domain.Kinooeffnungszeiten;
+import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.BetriebstagResponseDto;
 import de.wps.ddd.kino.common.architecture.ApplicationService;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Film;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmId;
@@ -54,6 +59,61 @@ public class FilmvorfuehrungService {
             filmvorfuehrung.getUnterbrechungen()
         );
         return dto;
+    }
+
+    public BetriebstagResponseDto holeFilmvorfuehrungenFuerBetriebstag(LocalDate datum) {
+
+        // Passende Kinoöffnungszeiten zum Wochentag bestimmen.
+        Kinooeffnungszeiten oeffnungszeiten = switch (datum.getDayOfWeek()) {
+            case MONDAY -> Kinooeffnungszeiten.MONTAG;
+            case TUESDAY -> Kinooeffnungszeiten.DIENSTAG;
+            case WEDNESDAY -> Kinooeffnungszeiten.MITTWOCH;
+            case THURSDAY -> Kinooeffnungszeiten.DONNERSTAG;
+            case FRIDAY -> Kinooeffnungszeiten.FREITAG;
+            case SATURDAY -> Kinooeffnungszeiten.SAMSTAG;
+            case SUNDAY -> Kinooeffnungszeiten.SONNTAG;
+        };
+
+        LocalDateTime beginn = datum.atTime(oeffnungszeiten.oeffnet());
+        LocalDateTime ende = datum.atTime(oeffnungszeiten.schliesst());
+
+        // Liegt die Schließzeit vor der Öffnungszeit oder ist sie gleich,
+        // endet der Betriebstag erst am Folgetag.
+        if (!ende.isAfter(beginn)) {
+            ende = ende.plusDays(1);
+        }
+
+        // Nur Vorführungen laden, die im gewünschten Betriebstag beginnen.
+        List<Filmvorfuehrung> vorfuehrungen =
+                filmvorfuehrungRepository.holeImZeitraum(beginn, ende);
+
+        LocalDateTime finalEnde = ende;
+        List<FilmvorfuehrungResponseDto> filmvorfuehrungenBetriebstag = vorfuehrungen.stream()
+                .map(vorfuehrung -> {
+                    Film film = holeFilmMitVorfuehrungId(vorfuehrung.getId());
+
+                    if (vorfuehrung.geplantesEnde(film.getFilmlaufzeit()).isBefore(finalEnde)) {
+                        return new FilmvorfuehrungResponseDto(
+                                vorfuehrung.getId(),
+                                vorfuehrung.getGeplanterBeginn(),
+                                vorfuehrung.getTatsaechlicherBeginn(),
+                                vorfuehrung.getSaal(),
+                                vorfuehrung.getStatus(),
+                                film.getFilmtitel(),
+                                film.getFilmlaufzeit(),
+                                vorfuehrung.getUnterbrechungen()
+                        );
+                    } else {
+                        return null;
+                    }
+                })
+                .toList();
+
+        return new BetriebstagResponseDto(
+                beginn,
+                ende,
+                filmvorfuehrungenBetriebstag
+        );
     }
 
     public Film holeFilmMitVorfuehrungId(VorfuehrungId vorfuehrungId) {
