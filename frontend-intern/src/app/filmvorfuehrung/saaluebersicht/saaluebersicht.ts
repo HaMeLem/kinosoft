@@ -61,12 +61,6 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
   }
 
   ngOnInit(): void {
-<<<<<<< HEAD
-    this.filmvorfuehrungApi.holeFilmvorfuehrungen(this.jetzt()).subscribe({
-      next: vorfuehrungen => this.filmvorfuehrungen.set(vorfuehrungen),
-      error: () => this.ladefehler.set('Filmvorführungen konnten nicht geladen werden.'),
-    });
-=======
     const aktuell = this.jetzt();
 
     this.filmvorfuehrungApi.holeBetriebstag(aktuell)
@@ -98,6 +92,7 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
           this.betriebstagZeiten.set(antwort);
           this.filmvorfuehrungen.set(antwort.filmvorfuehrungen);
           this.ladefehler.set(null);
+
           requestAnimationFrame(() => {
             this.scrolleZurAktuellenUhrzeit();
           });
@@ -108,7 +103,6 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
           );
         }
       });
->>>>>>> dev
   }
 
   // Aktuelle Uhrzeit.

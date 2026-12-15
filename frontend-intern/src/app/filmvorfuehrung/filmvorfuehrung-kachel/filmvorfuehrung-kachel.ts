@@ -1,8 +1,10 @@
 import { Component, Input } from '@angular/core';
 import { FilmvorfuehrungDto } from '../dtos/filmvorfuehrungDto';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-filmvorfuehrung-kachel',
+  imports: [DatePipe],
   templateUrl: './filmvorfuehrung-kachel.html',
   styleUrl: './filmvorfuehrung-kachel.css',
   host: {
@@ -10,6 +12,7 @@ import { FilmvorfuehrungDto } from '../dtos/filmvorfuehrungDto';
     '[style.left.px]': 'positionPx',
     '[class.baldiger-start]': 'baldigerStart',
     '[class.ueberfaellig]': 'ueberfaellig',
+    '[style.width.px]': 'breitePx',
   },
 })
 export class FilmvorfuehrungKachel {
@@ -112,9 +115,9 @@ export class FilmvorfuehrungKachel {
       return 0;
     }
 
-    const beginn = new Date(this.filmvorfuehrung.geplanterBeginn);
-    const stunde = beginn.getHours() + beginn.getMinutes() / 60;
-    return stunde * this.stundenBlockBreitePx;
+    return this.berechnePosition(
+      this.filmvorfuehrung.geplanterBeginn
+    );
   }
 
   get breitePx(): number {
@@ -141,11 +144,12 @@ export class FilmvorfuehrungKachel {
   // Erweiterung zur Berechnung der Werbelaufzeit
 
   get werbungEndetUm(): number | null {
-    //falls noch keine Filmvorführung geladen, bzw. tatsächlicher beginn noch nicht gesetzt
-    if (!this.filmvorfuehrung){
+    if (!this.filmvorfuehrung?.tatsaechlicherBeginn) {
       return null;
     }
-    return new Date(this.filmvorfuehrung.tatsaechlicherBeginn).getTime() + this.filmvorfuehrung.werbelaufzeitMinuten * 60_000;
+
+    return new Date(this.filmvorfuehrung.tatsaechlicherBeginn).getTime()
+      + this.filmvorfuehrung.werbelaufzeitMinuten * 60_000;
   }
     // DateObjekt mit tatsächlichem Beginn erstellen
     // getTime()holt den Zeitstempel (in Millisekunden) von DateObjekt mit tatsächlichem Beginn
