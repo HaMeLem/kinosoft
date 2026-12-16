@@ -14,6 +14,7 @@ import org.jmolecules.ddd.annotation.Identity;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmId;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechung;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.UnterbrechungId;
+import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechungsende;
 import lombok.Getter;
 
 @AggregateRoot
@@ -66,4 +67,9 @@ public class Filmvorfuehrung {
         LocalDateTime beginn =  this.geplanterBeginn.zeitpunkt();
         return beginn.plusMinutes(filmlaufzeit.minuten() + this.werbelaufzeit.minuten());
     }
+
+    public void setzeFilmvorfuehrungFort(Unterbrechung unterbrechung){
+        this.unterbrechungen.put(unterbrechung.getUnterbrechungId(), unterbrechung);
+        this.status = Status.LAUFEND;
+    }  
 }
