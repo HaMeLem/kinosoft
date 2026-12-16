@@ -23,6 +23,7 @@ import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechungsende;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Filmvorfuehrung;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.FilmvorfuehrungRepository;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Saal;
+import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Status;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.VorfuehrungId;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.BetriebstagResponseDto;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.FilmvorfuehrungResponseDto;
@@ -150,15 +151,14 @@ public class FilmvorfuehrungService {
         // Holt die Filmvorfuehrung mit der Id des Dto
         Filmvorfuehrung filmvorfuehrung = filmvorfuehrungRepository.hole(vorfuehrungId)
             .orElseThrow(() -> new RuntimeException("Vorführung mit der ID " + vorfuehrungId + " nicht gefunden"));
-
+            
         // Neue Unterbrechung mit Id und Beginn erstellen
         UnterbrechungId unterbrechungId = UnterbrechungId.neu();
         Unterbrechungsbeginn unterbrechungsbeginn = new Unterbrechungsbeginn(LocalDateTime.now());
         Unterbrechung unterbrechung = new Unterbrechung(unterbrechungId, unterbrechungsbeginn);
 
-        // Die neue Unterbrechung speichern
-        Map<UnterbrechungId,Unterbrechung> unterbrechungen = filmvorfuehrung.getUnterbrechungen();
-        unterbrechungen.put(unterbrechungId, unterbrechung);
+        // Speichert die neue Unterbrechung und setzt den Vorführungsstatus auf Unterbrochen
+        filmvorfuehrung.unterbrecheFilmvorfuehrung(unterbrechung);
           
         // FilmvorfuehrungId, UnterbrechungId und Unterbrechungsbeginn soll zurueck ans Frontend
         VorfuehrungUnterbrechenResponseDto responseDto = new VorfuehrungUnterbrechenResponseDto(vorfuehrungId, unterbrechungId, unterbrechungsbeginn);

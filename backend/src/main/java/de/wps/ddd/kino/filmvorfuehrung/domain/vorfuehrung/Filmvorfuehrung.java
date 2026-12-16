@@ -66,4 +66,11 @@ public class Filmvorfuehrung {
         LocalDateTime beginn =  this.geplanterBeginn.zeitpunkt();
         return beginn.plusMinutes(filmlaufzeit.minuten() + this.werbelaufzeit.minuten());
     }
+
+    /* --------------- Unterbrechungen --------------- */
+
+    public void unterbrecheFilmvorfuehrung(Unterbrechung unterbrechung){
+        this.unterbrechungen.put(unterbrechung.getUnterbrechungId(), unterbrechung);
+        this.status = Status.UNTERBROCHEN;
+    }    
 }
