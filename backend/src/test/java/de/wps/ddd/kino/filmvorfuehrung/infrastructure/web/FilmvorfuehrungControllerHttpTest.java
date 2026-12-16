@@ -64,7 +64,7 @@ class FilmvorfuehrungControllerHttpTest {
                 .when(filmvorfuehrungService)
                 .starteFilmvorfuehrung(vorfuehrungId);
 
-        // Act & Assert
+        // Simuliert POST Anfrage
         mockMvc.perform(
                         post("/api/intern/filmvorfuehrungen/{vorfuehrungId}/starten", id)
                 )
