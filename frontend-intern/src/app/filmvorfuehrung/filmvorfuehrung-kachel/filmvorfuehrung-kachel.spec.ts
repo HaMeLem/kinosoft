@@ -20,6 +20,8 @@ describe('FilmvorfuehrungKachel', () => {
       geplanterBeginn: beginn.toISOString(),
       geplantesEnde: ende.toISOString(),
       tatsaechlicherBeginn,
+      /* auskommentiert beim Merge von dev in feature/us4.2
+      tatsaechlicherBeginn = null, */
       saal: 'Kleiner Saal',
       status: 'GEPLANT',
       werbelaufzeitMinuten: 15,

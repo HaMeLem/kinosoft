@@ -7,7 +7,6 @@ import {
 import { FilmvorfuehrungDto } from '../dtos/filmvorfuehrungDto';
 import { FilmvorfuehrungService } from './filmvorfuehrungService';
 
-
 describe('FilmvorfuehrungService', () => {
   let service: FilmvorfuehrungService;
   let httpMock: HttpTestingController;
@@ -54,7 +53,7 @@ describe('FilmvorfuehrungService', () => {
         filmtitel: 'Backend-Film',
         filmlaufzeit: 120,
         geplanterBeginn: '2026-12-09T18:00:00',
-        tatsaechlicherBeginn: '',
+        tatsaechlicherBeginn: null,
         geplantesEnde: '2026-12-09T20:00:00',
         saal: 'Kleiner Saal',
         status: 'GEPLANT',
