@@ -144,14 +144,14 @@ public class FilmvorfuehrungService {
 
     /* --------------- Unterbrechungen --------------- */
 
-    public VorfuehrungUnterbrechenResponseDto unterbrechungsbeginnSpeichern(VorfuehrungUnterbrechenRequestDto requestDto) {
+    public VorfuehrungUnterbrechenResponseDto unterbrechungsbeginnSpeichern(VorfuehrungId vorfuehrungId) {
           
-        VorfuehrungId vorfuehrungId = requestDto.vorfuehrungId();
+        //VorfuehrungId vorfuehrungId = requestDto.vorfuehrungId();
           
         // Holt die Filmvorfuehrung mit der Id des Dto
         Filmvorfuehrung filmvorfuehrung = filmvorfuehrungRepository.hole(vorfuehrungId)
             .orElseThrow(() -> new RuntimeException("Vorführung mit der ID " + vorfuehrungId + " nicht gefunden"));
-            
+
         // Neue Unterbrechung mit Id und Beginn erstellen
         UnterbrechungId unterbrechungId = UnterbrechungId.neu();
         Unterbrechungsbeginn unterbrechungsbeginn = new Unterbrechungsbeginn(LocalDateTime.now());
