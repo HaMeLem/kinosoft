@@ -44,10 +44,22 @@ class FilmvorfuehrungControllerHttpTest {
         UUID id = UUID.randomUUID();
         VorfuehrungId vorfuehrungId = new VorfuehrungId(id);
 
+        // Den vom Service gesetzten Beginn simulieren
+        LocalDateTime beginn = LocalDateTime.of(2026, 12, 17, 14, 30);
+        Filmvorfuehrung filmvorfuehrung = mock(Filmvorfuehrung.class);
+
+        when(filmvorfuehrung.getTatsaechlicherBeginn())
+                .thenReturn(new TatsaechlicherBeginn(beginn));
+
+        when(filmvorfuehrungService.starteFilmvorfuehrung(vorfuehrungId))
+                .thenReturn(filmvorfuehrung);
+
         mockMvc.perform(
                         post("/api/intern/filmvorfuehrungen/{vorfuehrungId}/starten", id)
                 )
-                .andExpect(status().isNoContent());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tatsaechlicherBeginn")
+                        .value("2026-12-17T14:30:00"));
 
         // Überprüfen, dass der Service genau einmal mit der korrekten ID aufgerufen wurde
         verify(filmvorfuehrungService).starteFilmvorfuehrung(vorfuehrungId);

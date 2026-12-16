@@ -31,10 +31,19 @@ public class FilmvorfuehrungController {
     }
 
     @PostMapping("/filmvorfuehrungen/{vorfuehrungId}/starten")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void starteFilmvorfuehrung(@PathVariable UUID vorfuehrungId) {
-        filmvorfuehrungService.starteFilmvorfuehrung(
-                new VorfuehrungId(vorfuehrungId)
-        );
+    public ResponseEntity<FilmvorfuehrungStartResponseDto> starteFilmvorfuehrung(@PathVariable UUID vorfuehrungId) {
+        {
+            // Vorführung starten und die gestartete Vorführung entgegennehmen
+            var filmvorfuehrung = filmvorfuehrungService.starteFilmvorfuehrung(
+                    new VorfuehrungId(vorfuehrungId)
+            );
+
+            // Den im Service gesetzten Beginn an das Frontend zurückgeben
+            var antwort = new FilmvorfuehrungStartResponseDto(
+                    filmvorfuehrung.getTatsaechlicherBeginn().zeitpunkt()
+            );
+
+            return ResponseEntity.ok(antwort);
+        }
     }
 }
