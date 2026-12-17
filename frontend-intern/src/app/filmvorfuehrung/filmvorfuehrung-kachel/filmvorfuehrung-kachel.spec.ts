@@ -9,7 +9,7 @@ describe('FilmvorfuehrungKachel', () => {
 
   const JETZT = new Date(2026, 10, 23, 12, 0, 0);
 
-  function filmErstellen(sekunden: number, tatsaechlicherBeginn = ''): FilmvorfuehrungDto {
+  function filmErstellen(sekunden: number, tatsaechlicherBeginn: string | null = null): FilmvorfuehrungDto {
     const beginn = new Date(JETZT.getTime() + sekunden * 1000);
     const ende = new Date(beginn.getTime() + 2 * 60 * 60 * 1000);
 
@@ -20,8 +20,6 @@ describe('FilmvorfuehrungKachel', () => {
       geplanterBeginn: beginn.toISOString(),
       geplantesEnde: ende.toISOString(),
       tatsaechlicherBeginn,
-      /* auskommentiert beim Merge von dev in feature/us4.2
-      tatsaechlicherBeginn = null, */
       saal: 'Kleiner Saal',
       status: 'GEPLANT',
       werbelaufzeitMinuten: 15,
@@ -105,5 +103,25 @@ it('zeigt keinen Werbeblock ohne tatsächlichen Beginn', () => {
   fixture.detectChanges();
 
   expect(fixture.nativeElement.querySelector('.werbeblock')).toBeNull();
+});
+
+it('setzt Beginn und Ende nach dem Start auf tatsächlichen Beginn und berechnetes Ende', () => {
+  const tatsaechlicherBeginn = new Date(2026, 10, 23, 13, 15);
+  component.filmvorfuehrung = {
+    ...filmErstellen(0, tatsaechlicherBeginn.toISOString()),
+    filmlaufzeit: 105,
+    werbelaufzeitMinuten: 15,
+    geplantesEnde: new Date(2026, 10, 23, 14, 0).toISOString(),
+  };
+  fixture.detectChanges();
+
+  const erwartetesEnde = new Date(2026, 10, 23, 15, 15);
+  const zeitText = fixture.nativeElement.querySelector('.kachel-zeit').textContent;
+
+  expect(component.kachelBeginn?.getTime()).toBe(tatsaechlicherBeginn.getTime());
+  expect(component.kachelEnde?.getTime()).toBe(erwartetesEnde.getTime());
+  expect(component.positionPx).toBe((13 + 15 / 60) * 160);
+  expect(component.breitePx).toBe(2 * 160);
+  expect(zeitText).toContain('13:15–15:15');
 });
 });
