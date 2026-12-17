@@ -59,6 +59,15 @@ export class FilmvorfuehrungService {
       );
   }
 
+  starteFilmvorfuehrung(vorfuehrungId: string): Observable<string> {
+    return this.http
+      .post<{ tatsaechlicherBeginn: string }>(
+        `${this.apiUrl}/${vorfuehrungId}/starten`,
+        null
+      )
+      .pipe(map(antwort => antwort.tatsaechlicherBeginn));
+  }
+
   private aufbereiten(vorfuehrung: BackendFilmvorfuehrung): FilmvorfuehrungDto {
     return {
       filmvorfuehrungId: vorfuehrung.id.uuid,
