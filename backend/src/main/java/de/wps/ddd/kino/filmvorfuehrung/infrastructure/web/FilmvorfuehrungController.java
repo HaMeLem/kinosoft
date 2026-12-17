@@ -62,7 +62,7 @@ public class FilmvorfuehrungController {
     @PostMapping("filmvorfuehrungen/{vorfuehrungId}/unterbrechen")
     public ResponseEntity<VorfuehrungUnterbrechenResponseDto> unterbrecheFilmvorfuehrung(
             @PathVariable UUID vorfuehrungId) {
-        VorfuehrungUnterbrechenResponseDto responseDto = filmvorfuehrungService.unterbrechungsbeginnSpeichern(new VorfuehrungId(vorfuehrungId));
+        VorfuehrungUnterbrechenResponseDto responseDto = filmvorfuehrungService.speichereUnterbrechungsbeginn(new VorfuehrungId(vorfuehrungId));
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
 }
