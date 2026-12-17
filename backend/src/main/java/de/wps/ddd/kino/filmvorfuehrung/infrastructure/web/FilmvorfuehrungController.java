@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -38,6 +41,23 @@ public class FilmvorfuehrungController {
     public ResponseEntity<List<Saal>> holeAlleKinoSaele (){
         return ResponseEntity.ok(filmvorfuehrungService.holeAlleSaele());
     }   
+
+    @PostMapping("/filmvorfuehrungen/{vorfuehrungId}/starten")
+    public ResponseEntity<FilmvorfuehrungStartResponseDto> starteFilmvorfuehrung(@PathVariable UUID vorfuehrungId) {
+        {
+            // Vorführung starten und die gestartete Vorführung entgegennehmen
+            var filmvorfuehrung = filmvorfuehrungService.starteFilmvorfuehrung(
+                    new VorfuehrungId(vorfuehrungId)
+            );
+
+            // Den im Service gesetzten Beginn an das Frontend zurückgeben
+            var antwort = new FilmvorfuehrungStartResponseDto(
+                    filmvorfuehrung.getTatsaechlicherBeginn().zeitpunkt()
+            );
+
+            return ResponseEntity.ok(antwort);
+        }
+    }
 
     @PostMapping("filmvorfuehrungen/{vorfuehrungId}/unterbrechen")
     public ResponseEntity<VorfuehrungUnterbrechenResponseDto> unterbrecheFilmvorfuehrung(
