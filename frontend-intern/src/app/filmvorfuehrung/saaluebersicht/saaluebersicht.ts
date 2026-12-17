@@ -55,9 +55,58 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
   readonly filmvorfuehrungen = signal<FilmvorfuehrungDto[]>([]);
   readonly ladefehler = signal<string | null>(null);
   readonly ruecksprungAnzeigen = signal(false);
+  readonly vorfuehrungZumStarten = signal<FilmvorfuehrungDto | null>(null);
 
   vorfuehrungenFuerSaal(saalName: string): FilmvorfuehrungDto[] {
     return this.filmvorfuehrungen().filter(vorfuehrung => vorfuehrung.saal === saalName);
+  }
+
+  startButtonGeklickt(saalName: string): void {
+    // Prüfen, ob es eine überfällige Filmvorführung gibt, die gestartet werden kann.
+    const ueberfaelligeVorfuehrung = this.vorfuehrungenFuerSaal(saalName).find(
+      vorfuehrung =>
+        vorfuehrung.status === 'GEPLANT' &&
+        new Date(vorfuehrung.geplanterBeginn).getTime() <= this.jetzt().getTime()
+    );
+
+    if (!ueberfaelligeVorfuehrung) {
+      return;
+    }
+
+    this.ladefehler.set(null);
+    this.vorfuehrungZumStarten.set(ueberfaelligeVorfuehrung);
+  }
+
+  startAbbrechen(): void {
+    this.vorfuehrungZumStarten.set(null);
+  }
+
+  vorfuehrungJetztStarten(): void {
+    const vorfuehrungZumStarten = this.vorfuehrungZumStarten();
+    if (!vorfuehrungZumStarten) {
+      return;
+    }
+
+    const gestarteteVorfuehrungId = vorfuehrungZumStarten.filmvorfuehrungId;
+    this.filmvorfuehrungApi
+      .starteFilmvorfuehrung(gestarteteVorfuehrungId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: tatsaechlicherBeginn => {
+          this.filmvorfuehrungen.update(vorfuehrungen =>
+            vorfuehrungen.map(vorfuehrung =>
+              vorfuehrung.filmvorfuehrungId === gestarteteVorfuehrungId
+                ? { ...vorfuehrung, status: 'LAUFEND', tatsaechlicherBeginn }
+                : vorfuehrung
+            )
+          );
+          this.ladefehler.set(null);
+          this.startAbbrechen();
+        },
+        error: () => {
+          this.ladefehler.set('Filmvorführung konnte nicht gestartet werden.');
+        },
+      });
   }
 
   ngOnInit(): void {
