@@ -117,6 +117,13 @@
   transform: scale(1.05);
 }
 
+.saal-starten:disabled,
+.saal-starten:disabled:hover {
+  background-color: #9ca3af;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .saal-starten:focus-visible,
 .start-modal button:focus-visible {
   outline: 2px solid #2563eb;
@@ -287,6 +294,12 @@
 
 .start-bestaetigen:hover {
   background-color: #15803d;
+}
+
+.start-bestaetigen:disabled,
+.start-bestaetigen:disabled:hover {
+  background-color: #9ca3af;
+  cursor: not-allowed;
 }
 
 .start-abbrechen {

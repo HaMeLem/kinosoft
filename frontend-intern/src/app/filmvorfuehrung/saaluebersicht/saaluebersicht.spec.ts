@@ -99,6 +99,63 @@ describe('Saaluebersicht', () => {
     expect(component.vorfuehrungZumStarten()).toBeNull();
   });
 
+  it('aktiviert den Play-Button nur zwischen geplantem Beginn und geplantem Ende', () => {
+    const vorfuehrung: FilmvorfuehrungDto = {
+      filmvorfuehrungId: 'filmvorfuehrung-zeitfenster',
+      filmtitel: 'Testfilm',
+      filmlaufzeit: 100,
+      geplanterBeginn: '2026-11-18T14:00:00',
+      geplantesEnde: '2026-11-18T16:00:00',
+      tatsaechlicherBeginn: null,
+      saal: 'Kleiner Saal',
+      status: 'GEPLANT',
+      werbelaufzeitMinuten: 15,
+    };
+    const playButton: HTMLButtonElement =
+      fixture.nativeElement.querySelector('.saal-starten');
+
+    component.filmvorfuehrungen.set([vorfuehrung]);
+
+    component.jetzt.set(new Date(2026, 10, 18, 14, 0));
+    fixture.detectChanges();
+    expect(playButton.disabled).toBeTrue();
+
+    component.jetzt.set(new Date(2026, 10, 18, 14, 0, 0, 1));
+    fixture.detectChanges();
+    expect(playButton.disabled).toBeFalse();
+
+    component.jetzt.set(new Date(2026, 10, 18, 16, 0));
+    fixture.detectChanges();
+    expect(playButton.disabled).toBeTrue();
+  });
+
+  it('startet die Vorführung nach Bestätigung auch, wenn das Zeitfenster inzwischen abgelaufen ist', () => {
+    const vorfuehrung: FilmvorfuehrungDto = {
+      filmvorfuehrungId: 'filmvorfuehrung-abgelaufen',
+      filmtitel: 'Testfilm',
+      filmlaufzeit: 100,
+      geplanterBeginn: '2026-11-18T14:00:00',
+      geplantesEnde: '2026-11-18T16:00:00',
+      tatsaechlicherBeginn: null,
+      saal: 'Kleiner Saal',
+      status: 'GEPLANT',
+      werbelaufzeitMinuten: 15,
+    };
+    component.filmvorfuehrungen.set([vorfuehrung]);
+
+    component.startButtonGeklickt('Kleiner Saal');
+    component.jetzt.set(new Date(2026, 10, 18, 16, 0));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.start-bestaetigen').disabled).toBeFalse();
+    filmvorfuehrungService.starteFilmvorfuehrung.and.returnValue(of('2026-11-18T16:00:00'));
+    component.vorfuehrungJetztStarten();
+
+    expect(filmvorfuehrungService.starteFilmvorfuehrung)
+      .toHaveBeenCalledOnceWith(vorfuehrung.filmvorfuehrungId);
+    expect(component.vorfuehrungZumStarten()).toBeNull();
+  });
+
   it('soll die Zeitachse von 08 bis 03 Uhr am Folgetag anzeigen', () => {
     const uhrzeiten =
       fixture.nativeElement.querySelectorAll('.zeitachse span');

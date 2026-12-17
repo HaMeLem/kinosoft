@@ -61,20 +61,28 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
     return this.filmvorfuehrungen().filter(vorfuehrung => vorfuehrung.saal === saalName);
   }
 
-  startButtonGeklickt(saalName: string): void {
-    // Prüfen, ob es eine überfällige Filmvorführung gibt, die gestartet werden kann.
-    const ueberfaelligeVorfuehrung = this.vorfuehrungenFuerSaal(saalName).find(
-      vorfuehrung =>
-        vorfuehrung.status === 'GEPLANT' &&
-        new Date(vorfuehrung.geplanterBeginn).getTime() <= this.jetzt().getTime()
-    );
+  aktuelleVorfuehrungFuerSaal(saalName: string): FilmvorfuehrungDto | null {
+    const jetzt = this.jetzt().getTime();
 
-    if (!ueberfaelligeVorfuehrung) {
+    return this.vorfuehrungenFuerSaal(saalName).find(vorfuehrung => {
+      const geplanterBeginn = new Date(vorfuehrung.geplanterBeginn).getTime();
+      const geplantesEnde = new Date(vorfuehrung.geplantesEnde).getTime();
+
+      return vorfuehrung.status === 'GEPLANT'
+        && jetzt > geplanterBeginn
+        && jetzt < geplantesEnde;
+    }) ?? null;
+  }
+
+  startButtonGeklickt(saalName: string): void {
+    const aktuelleVorfuehrung = this.aktuelleVorfuehrungFuerSaal(saalName);
+
+    if (!aktuelleVorfuehrung) {
       return;
     }
 
     this.ladefehler.set(null);
-    this.vorfuehrungZumStarten.set(ueberfaelligeVorfuehrung);
+    this.vorfuehrungZumStarten.set(aktuelleVorfuehrung);
   }
 
   startAbbrechen(): void {

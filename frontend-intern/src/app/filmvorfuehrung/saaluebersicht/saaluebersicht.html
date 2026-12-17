@@ -47,6 +47,7 @@
               type="button"
               class="saal-starten"
               [attr.aria-label]="'Vorführung in ' + saal.name + ' starten'"
+              [disabled]="!aktuelleVorfuehrungFuerSaal(saal.name)"
               (click)="startButtonGeklickt(saal.name)"
             >
               <span aria-hidden="true"></span>
@@ -89,7 +90,11 @@
         <p class="start-modal-film">{{ vorfuehrung.filmtitel }}</p>
         <p class="start-modal-saal">{{ vorfuehrung.saal }}</p>
         <div class="start-modal-aktionen">
-          <button type="button" class="start-bestaetigen" (click)="vorfuehrungJetztStarten()">
+          <button
+            type="button"
+            class="start-bestaetigen"
+            (click)="vorfuehrungJetztStarten()"
+          >
             Jetzt starten
           </button>
           <button type="button" class="start-abbrechen" (click)="startAbbrechen()">
