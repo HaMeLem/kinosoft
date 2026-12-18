@@ -177,7 +177,7 @@ public class FilmvorfuehrungService {
     }
 
     /* --------------- Unterbrechungen --------------- */
-
+    @Transactional
     public VorfuehrungUnterbrechenResponseDto speichereUnterbrechungsbeginn(VorfuehrungId vorfuehrungId) {
           
         // Holt die Filmvorfuehrung mit der Id 
@@ -196,6 +196,7 @@ public class FilmvorfuehrungService {
 
         // Speichert die neue Unterbrechung und setzt den Vorführungsstatus auf Unterbrochen
         filmvorfuehrung.unterbrecheFilmvorfuehrung(unterbrechung);
+        filmvorfuehrungRepository.speichere(filmvorfuehrung);
           
         // FilmvorfuehrungId, UnterbrechungId und Unterbrechungsbeginn soll zurueck ans Frontend
         VorfuehrungUnterbrechenResponseDto responseDto = new VorfuehrungUnterbrechenResponseDto(vorfuehrungId, unterbrechungId, unterbrechungsbeginn);
