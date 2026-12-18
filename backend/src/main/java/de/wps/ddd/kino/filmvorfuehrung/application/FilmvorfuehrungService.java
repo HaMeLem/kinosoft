@@ -204,7 +204,8 @@ public class FilmvorfuehrungService {
         return responseDto;
     }
 
-    public VorfuehrungFortsetzenResponseDto unterbrechungsendeSpeichern(VorfuehrungId vorfuehrungId, UnterbrechungId unterbrechungId) {
+
+    public VorfuehrungFortsetzenResponseDto speichereUnterbrechungsende(VorfuehrungId vorfuehrungId, UnterbrechungId unterbrechungId) {
 
         // Prüft und holt die Filmvorführung über die Id
         Optional<Filmvorfuehrung> filmvorfuehrungOptional = filmvorfuehrungRepository.hole(vorfuehrungId);

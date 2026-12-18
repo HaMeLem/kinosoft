@@ -74,7 +74,7 @@ public class FilmvorfuehrungController {
     public ResponseEntity<VorfuehrungFortsetzenResponseDto> setzeFilmvorfuehrungFort(
             @PathVariable UUID vorfuehrungId,
             @PathVariable UUID unterbrechungId) {
-        VorfuehrungFortsetzenResponseDto responseDto = filmvorfuehrungService.unterbrechungsendeSpeichern(
+        VorfuehrungFortsetzenResponseDto responseDto = filmvorfuehrungService.speichereUnterbrechungsende(
             new VorfuehrungId(vorfuehrungId),
             new UnterbrechungId(unterbrechungId));
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
