@@ -4,6 +4,7 @@ import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmRepository;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.FilmvorfuehrungRepository;
 import org.junit.jupiter.api.Test;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,7 +24,8 @@ class FilmvorfuehrungBetriebstagServiceTest {
     private final FilmvorfuehrungService service =
             new FilmvorfuehrungService(
                     vorfuehrungRepository,
-                    filmRepository
+                    filmRepository,
+                    Clock.systemDefaultZone()
             );
 
     @Test
