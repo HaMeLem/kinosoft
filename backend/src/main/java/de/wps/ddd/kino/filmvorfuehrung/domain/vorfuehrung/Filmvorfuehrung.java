@@ -69,7 +69,7 @@ public class Filmvorfuehrung {
         LocalDateTime beginn =  this.geplanterBeginn.zeitpunkt();
         return beginn.plusMinutes(filmlaufzeit.minuten() + this.werbelaufzeit.minuten());
     }
-
+    
     public void starte(TatsaechlicherBeginn beginn) {
         // Prüfe, ob tatsächlicher Beginn not null ist
         Objects.requireNonNull(beginn, "beginn");
@@ -81,14 +81,19 @@ public class Filmvorfuehrung {
                 "Filmvorführung kann nur im Status GEPLANT gestartet werden"
         );
 
-
         // Beginn und Status setzen
         this.tatsaechlicherBeginn = beginn;
         this.status = Status.LAUFEND;
+    }
+ 
+    /* --------------- Unterbrechungen --------------- */
+    public void unterbrecheFilmvorfuehrung(Unterbrechung unterbrechung){
+        this.unterbrechungen.put(unterbrechung.getUnterbrechungId(), unterbrechung);
+        this.status = Status.UNTERBROCHEN;
     }
 
     public void setzeFilmvorfuehrungFort(Unterbrechung unterbrechung){
         this.unterbrechungen.put(unterbrechung.getUnterbrechungId(), unterbrechung);
         this.status = Status.LAUFEND;
-    }  
+    } 
 }

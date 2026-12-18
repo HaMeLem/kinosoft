@@ -10,6 +10,7 @@ import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import java.util.Map;
 
+import org.springframework.http.HttpStatus;
 import de.wps.ddd.kino.common.error.RessourceNichtGefunden;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.*;
 import org.springframework.stereotype.Service;
@@ -24,16 +25,13 @@ import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmId;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmRepository;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechung;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.UnterbrechungId;
+import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechungsbeginn;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechungsende;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.BetriebstagResponseDto;
-import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Filmvorfuehrung;
-import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.FilmvorfuehrungRepository;
-import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Saal;
-import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.VorfuehrungId;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.BetriebstagResponseDto;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.FilmvorfuehrungResponseDto;
-import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.VorfuehrungFortsetzenRequestDto;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.VorfuehrungFortsetzenResponseDto;
+import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.VorfuehrungUnterbrechenResponseDto;
 import org.springframework.transaction.annotation.Transactional;
 
 
@@ -182,6 +180,29 @@ public class FilmvorfuehrungService {
     }
 
     /* --------------- Unterbrechungen --------------- */
+    public VorfuehrungUnterbrechenResponseDto speichereUnterbrechungsbeginn(VorfuehrungId vorfuehrungId) {
+          
+        // Holt die Filmvorfuehrung mit der Id 
+        Optional<Filmvorfuehrung> filmvorfuehrungOptional = filmvorfuehrungRepository.hole(vorfuehrungId);
+        if(filmvorfuehrungOptional.isEmpty()){
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, 
+                "Vorfuehrung mit der ID " + vorfuehrungId + " nicht vorhanden");
+        }
+        Filmvorfuehrung filmvorfuehrung = filmvorfuehrungOptional.get();
+
+        // Neue Unterbrechung mit Id und Beginn erstellen
+        UnterbrechungId unterbrechungId = UnterbrechungId.neu();
+        Unterbrechungsbeginn unterbrechungsbeginn = new Unterbrechungsbeginn(LocalDateTime.now());
+        Unterbrechung unterbrechung = new Unterbrechung(unterbrechungId, unterbrechungsbeginn);
+
+        // Speichert die neue Unterbrechung und setzt den Vorführungsstatus auf Unterbrochen
+        filmvorfuehrung.unterbrecheFilmvorfuehrung(unterbrechung);
+          
+        // FilmvorfuehrungId, UnterbrechungId und Unterbrechungsbeginn soll zurueck ans Frontend
+        VorfuehrungUnterbrechenResponseDto responseDto = new VorfuehrungUnterbrechenResponseDto(vorfuehrungId, unterbrechungId, unterbrechungsbeginn);
+        return responseDto;
+    }
 
     public VorfuehrungFortsetzenResponseDto unterbrechungsendeSpeichern(VorfuehrungId vorfuehrungId, UnterbrechungId unterbrechungId) {
 
@@ -222,17 +243,4 @@ public class FilmvorfuehrungService {
             unterbrechung.getUnterbrechungsende());
         return responseDto;
     }
-/*
-    public Map<UnterbrechungId,Unterbrechung> holeAlleUnterbrechungenEinerFilmvorfuehrung(VorfuehrungId vorfuehrungId) {
-          
-        Filmvorfuehrung filmvorfuehrung = filmvorfuehrungRepository.hole(vorfuehrungId)
-            .orElseThrow(() -> new RuntimeException("Vorführung mit der ID " + vorfuehrungId + " nicht gefunden"));
-
-        Map<UnterbrechungId,Unterbrechung> unterbrechungen = filmvorfuehrung.getUnterbrechungen();
-        if(unterbrechungen.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Die Filmvorführunge mit der ID " + vorfuehrungId + " hat keine Unterbrechungen");
-        }
-        return unterbrechungen;
-    }
-*/
 }
