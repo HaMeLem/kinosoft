@@ -180,6 +180,7 @@ public class FilmvorfuehrungService {
     }
 
     /* --------------- Unterbrechungen --------------- */
+    @Transactional
     public VorfuehrungUnterbrechenResponseDto speichereUnterbrechungsbeginn(VorfuehrungId vorfuehrungId) {
           
         // Holt die Filmvorfuehrung mit der Id 
@@ -198,13 +199,14 @@ public class FilmvorfuehrungService {
 
         // Speichert die neue Unterbrechung und setzt den Vorführungsstatus auf Unterbrochen
         filmvorfuehrung.unterbrecheFilmvorfuehrung(unterbrechung);
+        filmvorfuehrungRepository.speichere(filmvorfuehrung);
           
         // FilmvorfuehrungId, UnterbrechungId und Unterbrechungsbeginn soll zurueck ans Frontend
         VorfuehrungUnterbrechenResponseDto responseDto = new VorfuehrungUnterbrechenResponseDto(vorfuehrungId, unterbrechungId, unterbrechungsbeginn);
         return responseDto;
     }
 
-
+    @Transactional
     public VorfuehrungFortsetzenResponseDto speichereUnterbrechungsende(VorfuehrungId vorfuehrungId, UnterbrechungId unterbrechungId) {
 
         // Prüft und holt die Filmvorführung über die Id
@@ -231,10 +233,11 @@ public class FilmvorfuehrungService {
             Unterbrechungsende unterbrechungsende = new Unterbrechungsende(LocalDateTime.now());
             unterbrechung.unterbrechungsendeSpeichern(unterbrechungsende);
             filmvorfuehrung.setzeFilmvorfuehrungFort(unterbrechung);
+            filmvorfuehrungRepository.speichere(filmvorfuehrung);
         } else {
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT, 
-                "Unterbrechung mit der ID " + unterbrechungId + " enthält bereits ein Unterbrechungsende");
+                "Unterbrechung mit der ID " + unterbrechungId + " hat bereits einen Endzeitpunkt");
         }
 
         // Erstellt das DTO und gibt es zurück

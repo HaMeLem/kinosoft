@@ -31,7 +31,7 @@ public class Filmvorfuehrung {
     private Status status;
     private final Werbelaufzeit werbelaufzeit = new Werbelaufzeit(15); // Die Werbung dauert immmer 15 Minuten
     private final FilmId filmId;
-    private Map<UnterbrechungId,Unterbrechung> unterbrechungen;
+    private Map<UnterbrechungId,Unterbrechung> unterbrechungen = new HashMap<>();
 
     public Filmvorfuehrung(
         VorfuehrungId id,
