@@ -20,6 +20,8 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
   private readonly filmvorfuehrungApi = inject(FilmvorfuehrungService);
   private readonly destroyRef = inject(DestroyRef);
 
+  // Öffnungs- und Schließzeit des geladenen Betriebstags bestimmen
+  // die Zeitachse und alle darauf berechneten Positionen.
   readonly betriebstagZeiten = signal<BetriebstagDto | null>(null);
   readonly oeffnungszeit = computed(() => {
     const zeiten = this.betriebstagZeiten();
@@ -46,21 +48,26 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
 
   readonly menueOffen = signal(false);
 
-  // Lädt die Saaldaten über den Service.
+  // Lädt die Saalliste einmalig als RxJS-Signal für die Schleife im Template.
   readonly saele = toSignal(
     inject(SaalService).holeSaele(),
     { initialValue: [] as Saal[] }
   );
 
+  // Der Startdialog bleibt bis zur Benutzerentscheidung geöffnet.
+  // Ladefehler werden an derselben Stelle angezeigt wie andere API-Probleme.
   readonly filmvorfuehrungen = signal<FilmvorfuehrungDto[]>([]);
   readonly ladefehler = signal<string | null>(null);
   readonly ruecksprungAnzeigen = signal(false);
   readonly vorfuehrungZumStarten = signal<FilmvorfuehrungDto | null>(null);
 
+  // Liefert alle Vorführungen für den angegebenen Saal.
   vorfuehrungenFuerSaal(saalName: string): FilmvorfuehrungDto[] {
     return this.filmvorfuehrungen().filter(vorfuehrung => vorfuehrung.saal === saalName);
   }
 
+  // Der Start-Button ist nur für eine geplante Vorführung innerhalb ihres
+  // geplanten Zeitfensters aktiv. Der Status der Vorführung wird geprüft.
   aktuelleVorfuehrungFuerSaal(saalName: string): FilmvorfuehrungDto | null {
     const jetzt = this.jetzt().getTime();
 
@@ -89,6 +96,8 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
     this.vorfuehrungZumStarten.set(null);
   }
 
+  // Nach der Bestätigung wird der Backend-Startaufruf ausgelöst.
+  // Bei Erfolg wird die lokale Vorführung auf "laufend" aktualisiert.
   vorfuehrungJetztStarten(): void {
     const vorfuehrungZumStarten = this.vorfuehrungZumStarten();
     if (!vorfuehrungZumStarten) {
@@ -117,6 +126,8 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
       });
   }
 
+  // Beim Initialisieren wird der relevante Betriebstag ermittelt:
+  // gegebenenfalls zählt der noch laufende Vortag.
   ngOnInit(): void {
     const aktuell = this.jetzt();
 
@@ -150,6 +161,7 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
           this.filmvorfuehrungen.set(antwort.filmvorfuehrungen);
           this.ladefehler.set(null);
 
+          // Erst nach dem Rendern kann zur berechneten aktuellen Uhrzeit gescrollt werden.
           requestAnimationFrame(() => {
             this.scrolleZurAktuellenUhrzeit();
           });
@@ -162,12 +174,12 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
       });
   }
 
-  // Aktuelle Uhrzeit.
+  // Wird jede Sekunde aktualisiert und steuert Linie, Countdown und Startfenster.
   readonly jetzt = signal(new Date());
 
   readonly stundenBlockBreitePx = 160;
 
-// Anzahl der Stundenmarkierungen anhand des Betriebstages.
+  // Die Anzahl der Stundenmarkierungen wird aus Öffnungs- und Schließzeit berechnet.
   readonly anzahlStunden = computed(() => {
     const oeffnet = this.oeffnungszeit();
     const schliesst = this.schliesszeit();
@@ -236,6 +248,8 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
     this.scrolleZurAktuellenUhrzeit();
   }
 
+  // Prüft beim Scrollen, ob die Jetzt-Linie noch sichtbar ist.
+  // Andernfalls wird der Zurueckspringen-Button eingeblendet.
   aktualisiereRuecksprungButton(): void {
     const element = this.zeitplan?.nativeElement;
     const oeffnet = this.oeffnungszeit();
@@ -276,6 +290,7 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
       ? (aktuell.getTime() - oeffnet.getTime()) / 3_600_000
       : 0;
 
+    // 2,5 Stunden vor der aktuellen Zeit bleiben für den Kontext sichtbar.
     const startPosition =
       Math.max(0, stundenSeitBeginn - 2.5) *
       this.stundenBlockBreitePx;
@@ -284,7 +299,8 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
     element.scrollLeft = startPosition;
   }
 
-  // Aktualisiert die aktuelle Uhrzeit alle 30 Sekunden.
+  // Aktualisiert die aktuelle Uhrzeit jede Sekunde für die Anzeige
+  // und alle davon abhängigen berechneten Werte.
   private readonly timer = setInterval(() => {
     this.jetzt.set(new Date());
   }, 1000);

@@ -24,8 +24,8 @@ export class FilmvorfuehrungKachel {
   @Input() aktuelleZeit?: Date;
   @Input() betriebstagStart: Date | null = null;
 
-  // Außerdem unterstützen, falls die Kachel an anderen Stellen
-  // einfach mit dem allgemeineren Namen "vorfuehrung" verwendet wird.
+  // Alias für die Verwendung an Stellen, die den allgemeineren Namen
+  // "vorfuehrung" verwenden. Beide Eingaben zeigen auf dieselbe Datenquelle.
   @Input() set vorfuehrung(vorfuehrung: FilmvorfuehrungDto | undefined) {
     this.filmvorfuehrung = vorfuehrung;
   }
@@ -99,7 +99,8 @@ export class FilmvorfuehrungKachel {
       && this.verbleibendeZeitMs <= 0;
   }
 
-
+  // Positioniert die Kachel ab Betriebsbeginn; ohne Betriebsbeginn wird
+  // auf die bisherige Positionierung ab Mitternacht zurückgegriffen.
   private berechnePosition(beginn: Date | string): number {
     const start = new Date(beginn);
 
@@ -130,6 +131,7 @@ export class FilmvorfuehrungKachel {
       return null;
     }
 
+    // Nach dem Start bestimmt der tatsächliche Beginn die Darstellung.
     return new Date(vorfuehrung.tatsaechlicherBeginn ?? vorfuehrung.geplanterBeginn);
   }
 
@@ -144,6 +146,8 @@ export class FilmvorfuehrungKachel {
       return new Date(vorfuehrung.geplantesEnde);
     }
 
+    // Nach dem Start wird das Ende aus tatsächlichem Beginn,
+    // Werbezeit und Filmlaufzeit berechnet.
     const laufzeitMinuten = vorfuehrung.filmlaufzeit + vorfuehrung.werbelaufzeitMinuten;
     return new Date(beginn.getTime() + laufzeitMinuten * 60_000);
   }
@@ -160,18 +164,16 @@ export class FilmvorfuehrungKachel {
   }
 
   // Erweiterung zur Berechnung der Werbelaufzeit
-
   get werbungEndetUm(): number | null {
     if (!this.filmvorfuehrung?.tatsaechlicherBeginn) {
       return null;
     }
-
-    return new Date(this.filmvorfuehrung.tatsaechlicherBeginn).getTime()
-      + this.filmvorfuehrung.werbelaufzeitMinuten * 60_000;
-  }
     // DateObjekt mit tatsächlichem Beginn erstellen
     // getTime()holt den Zeitstempel (in Millisekunden) von DateObjekt mit tatsächlichem Beginn
     //Werbelaufzeit in Minuten wird in Millisekunden umgerechnet
+    return new Date(this.filmvorfuehrung.tatsaechlicherBeginn).getTime()
+      + this.filmvorfuehrung.werbelaufzeitMinuten * 60_000;
+  }
 
 
     // Berechnet die Breite des Werbeblocks in Pixeln
@@ -182,19 +184,19 @@ export class FilmvorfuehrungKachel {
       return 0;
     }
 
-  return Math.max(0, vorfuehrung.werbelaufzeitMinuten)
-    / 60
-    * this.stundenBlockBreitePx;
-    }
+    return Math.max(0, vorfuehrung.werbelaufzeitMinuten)
+      / 60
+      * this.stundenBlockBreitePx;
+  }
 
 //Berechnet den Platz für den Text hinter dem Werbeblock in Pixeln, wenn tats. Beginn gesetzt ist
   get werbungTextVersatzPx(): number {
     if (!this.filmvorfuehrung?.tatsaechlicherBeginn) {
-    return 0;
+      return 0;
     }
 
     return this.werbungBreitePx;
-    }
+  }
 
   positionFuerVorfuehrung(vorfuehrung: FilmvorfuehrungDto): number {
     return this.berechnePosition(vorfuehrung.tatsaechlicherBeginn ?? vorfuehrung.geplanterBeginn);
