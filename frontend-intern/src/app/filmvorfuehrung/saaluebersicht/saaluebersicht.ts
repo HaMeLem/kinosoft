@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { AfterViewInit, Component, DestroyRef, ElementRef, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Saal } from '../dtos/saal';
-import { SaalService } from '../services/saal';
+import { SaalService } from '../services/saalService';
 import { Header } from '../../shared/header/header';
 import { LogoutDialog } from '../../shared/logout-dialog/logout-dialog';
 import { FilmvorfuehrungDto } from '../dtos/filmvorfuehrungDto';
