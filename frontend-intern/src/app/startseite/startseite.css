@@ -1,0 +1,51 @@
+.startseite {
+  min-height: 100dvh;
+  background-color: #f8fafc;
+  font-family: Arial, sans-serif;
+}
+
+.startseite-inhalt {
+  min-height: calc(100dvh - 4rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  padding: 2rem;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.startseite-inhalt h1 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 1.75rem;
+}
+
+.startseite-links {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.startseite-link {
+  min-width: 13rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 0.5rem;
+  background-color: #202326;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.startseite-link:hover {
+  background-color: #393d41;
+}
+
+.startseite-link:focus-visible {
+  outline: 2px solid #202326;
+  outline-offset: 3px;
+}

@@ -1,6 +1,7 @@
 import { registerLocaleData } from '@angular/common';
 import localeDe from '@angular/common/locales/de';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { Saaluebersicht } from './saaluebersicht';
@@ -16,6 +17,7 @@ describe('Saaluebersicht', () => {
     await TestBed.configureTestingModule({
       imports: [Saaluebersicht],
       providers: [
+        provideHttpClient(),
         provideRouter([]),
         {
           provide: FilmvorfuehrungService,

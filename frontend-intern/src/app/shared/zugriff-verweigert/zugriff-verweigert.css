@@ -1,0 +1,42 @@
+.zugriff-verweigert {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  background-color: #f8fafc;
+  color: #202326;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+.meldung h1 {
+  margin: 0 0 0.75rem;
+  font-size: 1.75rem;
+}
+
+.meldung p {
+  margin: 0 0 1.5rem;
+  color: #555555;
+}
+
+.meldung button {
+  min-width: 8rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background-color: #202326;
+  color: #ffffff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.meldung button:hover {
+  background-color: #393d41;
+}
+
+.meldung button:focus-visible {
+  outline: 2px solid #202326;
+  outline-offset: 3px;
+}

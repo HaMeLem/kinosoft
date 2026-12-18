@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
 import { Ergebnis } from './ergebnis';
 import { ErgebnisZustand } from '../services/ergebnis-zustand';
 
@@ -9,6 +11,7 @@ describe('Ergebnis', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Ergebnis],
+      providers: [provideHttpClient(), provideRouter([])],
     }).compileComponents();
 
     ergebnisZustand = TestBed.inject(ErgebnisZustand);

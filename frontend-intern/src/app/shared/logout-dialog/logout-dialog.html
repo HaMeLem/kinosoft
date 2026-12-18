@@ -31,9 +31,12 @@
         Nein, abbrechen
       </button>
 
-      <a href="/" class="logout-confirm">
+      <button type="button" class="logout-confirm" (click)="abmelden()">
         Ja, ausloggen
-      </a>
+      </button>
     </div>
+    @if (fehlermeldung()) {
+      <p class="error-message" role="alert">{{ fehlermeldung() }}</p>
+    }
   </section>
 </div>
