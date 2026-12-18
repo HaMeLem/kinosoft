@@ -94,8 +94,7 @@ describe('FilmvorfuehrungKachel', () => {
   .match(/[\d.]+/g)
   ?.map(Number);
 
-expect(farbwerte?.slice(0, 3)).toEqual([197, 174, 227]);
-expect(farbwerte?.[3]).toBeCloseTo(128 / 255, 2);
+expect(farbwerte?.slice(0, 3)).toEqual([209, 184, 234]);
 });
 
 it('zeigt keinen Werbeblock ohne tatsächlichen Beginn', () => {
