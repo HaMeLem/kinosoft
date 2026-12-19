@@ -2,12 +2,10 @@ package de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
 import de.wps.ddd.kino.common.error.GeschaeftsregelVerletzt;
-import de.wps.ddd.kino.filmvorfuehrung.domain.film.Film;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Filmlaufzeit;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Entity;
@@ -116,4 +114,39 @@ public class Filmvorfuehrung {
         this.status = Status.UNTERBROCHEN;
         return unterbrechung;
     }
+
+    public Unterbrechungsende setzeFilmvorfuehrungFort(UnterbrechungId unterbrechungId){
+        if(this.status == Status.GEPLANT) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, 
+                "Vorfuehrung (Id: " + this.id + ") hat noch nicht begonnen.");
+        }
+        if(this.status == Status.BEENDET) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, 
+                "Vorfuehrung (Id: " + this.id + ") ist bereits beendet.");
+        }
+        if(this.status == Status.ABGEBROCHEN) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, 
+                "Vorfuehrung (Id: " + this.id + ") wurde abgebrochen und kann nicht fortgesetzt werden.");
+        }
+        if(this.status == Status.LAUFEND) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, 
+                "Vorfuehrung (Id: " + this.id + ") ist aktuell nicht unterbrochen.");
+        }
+        // Prüft, ob es eine Unterbrechung mit der UnterbrechungId gibt
+        if(!(this.unterbrechungen.containsKey(unterbrechungId))) {
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, 
+                "Unterbrechung mit der ID " + unterbrechungId + " nicht vorhanden");
+        }
+        // Speicher Unterbrechungsende
+        Unterbrechung unterbrechung = unterbrechungen.get(unterbrechungId);
+        unterbrechung.speichereUnterbrechungsende();
+        this.unterbrechungen.put(unterbrechung.getUnterbrechungId(), unterbrechung);
+        this.status = Status.LAUFEND;
+        return unterbrechung.getUnterbrechungsende();
+    } 
 }

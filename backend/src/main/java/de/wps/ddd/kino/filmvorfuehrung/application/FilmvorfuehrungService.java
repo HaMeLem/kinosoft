@@ -22,6 +22,10 @@ import de.wps.ddd.kino.filmvorfuehrung.domain.film.Film;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmId;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmRepository;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechung;
+import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.UnterbrechungId;
+import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechungsende;
+import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.FilmvorfuehrungResponseDto;
+import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.VorfuehrungFortsetzenResponseDto;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.FilmvorfuehrungResponseDto;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.VorfuehrungUnterbrechenResponseDto;
 import org.springframework.transaction.annotation.Transactional;
@@ -193,6 +197,29 @@ public class FilmvorfuehrungService {
             vorfuehrungId, 
             unterbrechung.getUnterbrechungId(), 
             unterbrechung.getUnterbrechungsbeginn());
+        return responseDto;
+    }
+
+    @Transactional
+    public VorfuehrungFortsetzenResponseDto speichereUnterbrechungsende(VorfuehrungId vorfuehrungId, UnterbrechungId unterbrechungId) {
+
+        // Prüft und holt die Filmvorführung über die Id
+        Optional<Filmvorfuehrung> filmvorfuehrungOptional = filmvorfuehrungRepository.hole(vorfuehrungId);
+        if(filmvorfuehrungOptional.isEmpty()){
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, 
+                "Vorfuehrung mit der ID " + vorfuehrungId + " nicht vorhanden");
+        }
+        Filmvorfuehrung filmvorfuehrung = filmvorfuehrungOptional.get();
+
+        Unterbrechungsende unterbrechungsende = filmvorfuehrung.setzeFilmvorfuehrungFort(unterbrechungId);
+        filmvorfuehrungRepository.speichere(filmvorfuehrung);
+
+        // Erstellt das DTO und gibt es zurück
+        VorfuehrungFortsetzenResponseDto responseDto = new VorfuehrungFortsetzenResponseDto(
+            vorfuehrungId, 
+            unterbrechungId, 
+            unterbrechungsende);
         return responseDto;
     }
 }
