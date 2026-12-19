@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 
 import org.jmolecules.ddd.annotation.Entity;
 import org.jmolecules.ddd.annotation.Identity;
+import org.springframework.cglib.core.Local;
 
 @Entity 
 @Getter
@@ -40,8 +41,7 @@ public class Unterbrechung {
     }
 
     // Beendete Unterbrechung speichern
-    public void unterbrechungsendeSpeichern(
-        Unterbrechungsende unterbrechungsende) {
-            this.unterbrechungsende = unterbrechungsende;
+    public void speichereUnterbrechungsende() {
+            this.unterbrechungsende = new Unterbrechungsende(LocalDateTime.now());
     }
 }

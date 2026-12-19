@@ -214,33 +214,14 @@ public class FilmvorfuehrungService {
         }
         Filmvorfuehrung filmvorfuehrung = filmvorfuehrungOptional.get();
 
-        // Prüft, ob es eine Unterbrechung mit der UnterbrechungId gibt
-        Map<UnterbrechungId,Unterbrechung> unterbrechungen = filmvorfuehrung.getUnterbrechungen();
-        if(!(unterbrechungen.containsKey(unterbrechungId))) {
-            throw new ResponseStatusException(
-                HttpStatus.NOT_FOUND, 
-                "Unterbrechung mit der ID " + unterbrechungId + " nicht vorhanden");
-        }
-
-        /* Speichert Unterbrechungsende, ändert Vorführungsstatus und
-        prüft, dass die Unterbrechung nicht schon ein Unterbrechungsende hat */
-        Unterbrechung unterbrechung = unterbrechungen.get(unterbrechungId);
-        if((unterbrechung.getUnterbrechungsende()) == null) {
-            Unterbrechungsende unterbrechungsende = new Unterbrechungsende(LocalDateTime.now());
-            unterbrechung.unterbrechungsendeSpeichern(unterbrechungsende);
-            filmvorfuehrung.setzeFilmvorfuehrungFort(unterbrechung);
-            filmvorfuehrungRepository.speichere(filmvorfuehrung);
-        } else {
-            throw new ResponseStatusException(
-                HttpStatus.CONFLICT, 
-                "Unterbrechung mit der ID " + unterbrechungId + " hat bereits einen Endzeitpunkt");
-        }
+        Unterbrechungsende unterbrechungsende = filmvorfuehrung.setzeFilmvorfuehrungFort(unterbrechungId);
+        filmvorfuehrungRepository.speichere(filmvorfuehrung);
 
         // Erstellt das DTO und gibt es zurück
         VorfuehrungFortsetzenResponseDto responseDto = new VorfuehrungFortsetzenResponseDto(
             vorfuehrungId, 
             unterbrechungId, 
-            unterbrechung.getUnterbrechungsende());
+            unterbrechungsende);
         return responseDto;
     }
 }

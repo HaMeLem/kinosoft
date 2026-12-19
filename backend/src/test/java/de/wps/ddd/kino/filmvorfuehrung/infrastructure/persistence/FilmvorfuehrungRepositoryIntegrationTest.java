@@ -146,7 +146,7 @@ class FilmvorfuehrungRepositoryIntegrationTest {
                 UnterbrechungId.neu(),
                 new Unterbrechungsbeginn(beginn));
         if (ende != null) {
-            unterbrechung.unterbrechungsendeSpeichern(new Unterbrechungsende(ende));
+            unterbrechung.speichereUnterbrechungsende();
         }
         return unterbrechung;
     }

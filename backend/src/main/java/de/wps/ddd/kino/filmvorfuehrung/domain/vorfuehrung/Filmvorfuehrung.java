@@ -111,14 +111,52 @@ public class Filmvorfuehrung {
                 HttpStatus.CONFLICT, 
                 "Vorfuehrung (Id: " + this.id + ") ist unterbrochen. Es kann keine weitere Unterbrechung angelegt werden.");
         }
+        // Legt neue Unterbrechung an
         Unterbrechung unterbrechung = new Unterbrechung();
         this.unterbrechungen.put(unterbrechung.getUnterbrechungId(), unterbrechung);
         this.status = Status.UNTERBROCHEN;
         return unterbrechung;
     }
 
-    public void setzeFilmvorfuehrungFort(Unterbrechung unterbrechung){
+    public Unterbrechungsende setzeFilmvorfuehrungFort(UnterbrechungId unterbrechungId){
+        if(this.status == Status.GEPLANT) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, 
+                "Vorfuehrung (Id: " + this.id + ") hat noch nicht begonnen.");
+        }
+        if(this.status == Status.BEENDET) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, 
+                "Vorfuehrung (Id: " + this.id + ") ist bereits beendet.");
+        }
+        if(this.status == Status.BEENDET) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, 
+                "Vorfuehrung (Id: " + this.id + ") wurde abgebrochen und kann nicht fortgesetzt werden.");
+        }
+        if(this.status == Status.LAUFEND) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, 
+                "Vorfuehrung (Id: " + this.id + ") ist nicht unterbrochen.");
+        }
+        // Prüft, ob es eine Unterbrechung mit der UnterbrechungId gibt
+        if(!(this.unterbrechungen.containsKey(unterbrechungId))) {
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, 
+                "Unterbrechung mit der ID " + unterbrechungId + " nicht vorhanden");
+        }
+        /* Speichert Unterbrechungsende, ändert Vorführungsstatus und
+        prüft, dass die Unterbrechung nicht schon ein Unterbrechungsende hat */
+        Unterbrechung unterbrechung = unterbrechungen.get(unterbrechungId);
+        if((unterbrechung.getUnterbrechungsende()) == null) {
+            unterbrechung.speichereUnterbrechungsende();
+        } else {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, 
+                "Unterbrechung mit der ID " + unterbrechungId + " hat bereits einen Endzeitpunkt");
+        }
         this.unterbrechungen.put(unterbrechung.getUnterbrechungId(), unterbrechung);
         this.status = Status.LAUFEND;
+        return unterbrechung.getUnterbrechungsende();
     } 
 }
