@@ -145,16 +145,9 @@ public class Filmvorfuehrung {
                 HttpStatus.NOT_FOUND, 
                 "Unterbrechung mit der ID " + unterbrechungId + " nicht vorhanden");
         }
-        /* Speichert Unterbrechungsende, ändert Vorführungsstatus und
-        prüft, dass die Unterbrechung nicht schon ein Unterbrechungsende hat */
+        // Speicher Unterbrechungsende
         Unterbrechung unterbrechung = unterbrechungen.get(unterbrechungId);
-        if((unterbrechung.getUnterbrechungsende()) == null) {
-            unterbrechung.speichereUnterbrechungsende();
-        } else {
-            throw new ResponseStatusException(
-                HttpStatus.CONFLICT, 
-                "Unterbrechung mit der ID " + unterbrechungId + " hat bereits einen Endzeitpunkt");
-        }
+        unterbrechung.speichereUnterbrechungsende();
         this.unterbrechungen.put(unterbrechung.getUnterbrechungId(), unterbrechung);
         this.status = Status.LAUFEND;
         return unterbrechung.getUnterbrechungsende();
