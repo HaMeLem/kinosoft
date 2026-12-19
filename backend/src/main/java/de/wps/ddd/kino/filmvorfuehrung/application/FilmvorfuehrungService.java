@@ -6,27 +6,22 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
-import java.util.Map;
 
 import org.springframework.http.HttpStatus;
+
 import de.wps.ddd.kino.common.error.RessourceNichtGefunden;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import de.wps.ddd.kino.common.domain.Kinooeffnungszeiten;
-import de.wps.ddd.kino.common.domain.Kinooeffnungszeiten;
+
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.BetriebstagResponseDto;
 import de.wps.ddd.kino.common.architecture.ApplicationService;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Film;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmId;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmRepository;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechung;
-import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.UnterbrechungId;
-import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechungsbeginn;
-import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechungsende;
-import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.BetriebstagResponseDto;
-import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.BetriebstagResponseDto;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.FilmvorfuehrungResponseDto;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.VorfuehrungUnterbrechenResponseDto;
 import org.springframework.transaction.annotation.Transactional;
@@ -189,17 +184,15 @@ public class FilmvorfuehrungService {
         }
         Filmvorfuehrung filmvorfuehrung = filmvorfuehrungOptional.get();
 
-        // Neue Unterbrechung mit Id und Beginn erstellen
-        UnterbrechungId unterbrechungId = UnterbrechungId.neu();
-        Unterbrechungsbeginn unterbrechungsbeginn = new Unterbrechungsbeginn(LocalDateTime.now());
-        Unterbrechung unterbrechung = new Unterbrechung(unterbrechungId, unterbrechungsbeginn);
-
         // Speichert die neue Unterbrechung und setzt den Vorführungsstatus auf Unterbrochen
-        filmvorfuehrung.unterbrecheFilmvorfuehrung(unterbrechung);
+        Unterbrechung unterbrechung = filmvorfuehrung.unterbrecheFilmvorfuehrung();
         filmvorfuehrungRepository.speichere(filmvorfuehrung);
           
         // FilmvorfuehrungId, UnterbrechungId und Unterbrechungsbeginn soll zurueck ans Frontend
-        VorfuehrungUnterbrechenResponseDto responseDto = new VorfuehrungUnterbrechenResponseDto(vorfuehrungId, unterbrechungId, unterbrechungsbeginn);
+        VorfuehrungUnterbrechenResponseDto responseDto = new VorfuehrungUnterbrechenResponseDto(
+            vorfuehrungId, 
+            unterbrechung.getUnterbrechungId(), 
+            unterbrechung.getUnterbrechungsbeginn());
         return responseDto;
     }
 }

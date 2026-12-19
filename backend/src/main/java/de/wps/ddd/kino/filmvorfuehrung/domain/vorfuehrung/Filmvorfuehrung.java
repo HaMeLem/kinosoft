@@ -16,6 +16,8 @@ import org.jmolecules.ddd.annotation.Identity;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmId;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechung;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.UnterbrechungId;
+import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechungsbeginn;
+import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechungsende;
 import lombok.Getter;
 
 @AggregateRoot
@@ -84,11 +86,13 @@ public class Filmvorfuehrung {
         this.tatsaechlicherBeginn = beginn;
         this.status = Status.LAUFEND;
     }
-
+ 
     /* --------------- Unterbrechungen --------------- */
-
-    public void unterbrecheFilmvorfuehrung(Unterbrechung unterbrechung){
+    public Unterbrechung unterbrecheFilmvorfuehrung(){
+        
+        Unterbrechung unterbrechung = new Unterbrechung();
         this.unterbrechungen.put(unterbrechung.getUnterbrechungId(), unterbrechung);
         this.status = Status.UNTERBROCHEN;
+        return unterbrechung;
     }
 }
