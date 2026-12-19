@@ -4,8 +4,6 @@ import de.wps.ddd.kino.filmvorfuehrung.application.FilmvorfuehrungService;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.UnterbrechungId;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Saal;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.VorfuehrungId;
-import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.VorfuehrungFortsetzenResponseDto;
-import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.VorfuehrungUnterbrechenResponseDto;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.HttpStatus;
@@ -16,16 +14,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
-
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 
 
 @RestController

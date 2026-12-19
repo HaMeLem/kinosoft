@@ -2,12 +2,10 @@ package de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
 import de.wps.ddd.kino.common.error.GeschaeftsregelVerletzt;
-import de.wps.ddd.kino.filmvorfuehrung.domain.film.Film;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Filmlaufzeit;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Entity;
@@ -18,7 +16,6 @@ import org.springframework.web.server.ResponseStatusException;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmId;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechung;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.UnterbrechungId;
-import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechungsbeginn;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechungsende;
 import lombok.Getter;
 

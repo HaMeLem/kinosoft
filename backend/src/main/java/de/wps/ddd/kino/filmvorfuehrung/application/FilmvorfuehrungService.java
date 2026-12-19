@@ -8,9 +8,6 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
-import java.util.Map;
-
-import org.springframework.http.HttpStatus;
 
 import de.wps.ddd.kino.common.error.RessourceNichtGefunden;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.*;
