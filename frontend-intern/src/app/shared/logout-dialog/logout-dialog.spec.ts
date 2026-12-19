@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
 import { LogoutDialog } from './logout-dialog';
 
 describe('LogoutDialog', () => {
@@ -8,6 +10,7 @@ describe('LogoutDialog', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [LogoutDialog],
+      providers: [provideHttpClient(), provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(LogoutDialog);
@@ -46,12 +49,11 @@ describe('LogoutDialog', () => {
     expect(emitSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('enthält den Link zum Ausloggen', () => {
-    const link = fixture.nativeElement.querySelector(
+  it('enthält den Button zum Ausloggen', () => {
+    const button = fixture.nativeElement.querySelector(
       '.logout-confirm'
-    ) as HTMLAnchorElement;
+    ) as HTMLButtonElement;
 
-    expect(link.textContent).toContain('Ja, ausloggen');
-    expect(link.getAttribute('href')).toBe('/');
+    expect(button.textContent).toContain('Ja, ausloggen');
   });
 });

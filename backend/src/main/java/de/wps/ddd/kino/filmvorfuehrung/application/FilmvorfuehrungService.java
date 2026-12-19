@@ -26,6 +26,7 @@ import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.UnterbrechungId;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechungsende;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.FilmvorfuehrungResponseDto;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.VorfuehrungFortsetzenResponseDto;
+import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.FilmvorfuehrungResponseDto;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.VorfuehrungUnterbrechenResponseDto;
 import org.springframework.transaction.annotation.Transactional;
 

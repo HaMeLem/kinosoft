@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
 import { provideRouter, Router } from '@angular/router';
 import { Header } from './header';
+import { Auth } from '../../auth/auth';
 
 describe('Header', () => {
   let component: Header;
@@ -9,11 +11,15 @@ describe('Header', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Header],
-      providers: [provideRouter([])],
+      providers: [provideHttpClient(), provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Header);
     component = fixture.componentInstance;
+    TestBed.inject(Auth).benutzer.set({
+      benutzername: 'manager',
+      authorities: ['EINLASSKONTROLLE', 'FILMVORFUEHRUNG', 'WOCHENPLANUNG'],
+    });
     fixture.detectChanges();
   });
 
@@ -22,6 +28,27 @@ describe('Header', () => {
 
     expect(element.textContent).toContain('KinoSoft');
     expect(element.textContent).toContain('Intern');
+    expect(element.querySelector('a.app-logo')).not.toBeNull();
+  });
+
+  it('zeigt Benutzername und Avatar in der Benutzerzeile ohne Hallo-Text', () => {
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelector('.benutzerzeile')).not.toBeNull();
+    expect(element.querySelector('.benutzer-avatar')).not.toBeNull();
+    expect(element.querySelector('.benutzername')?.textContent?.trim()).toBe('manager');
+    expect(element.querySelector('.benutzerzeile')?.textContent).not.toContain('Hallo');
+    expect(element.querySelector('.benutzerbereich .logout-button')).not.toBeNull();
+  });
+
+  it('macht das Logo bei nur einem verfügbaren Bereich nicht zum Startseiten-Link', () => {
+    component.auth.benutzer.set({
+      benutzername: 'sabine',
+      authorities: ['EINLASSKONTROLLE'],
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('a.app-logo')).toBeNull();
   });
 
   it('zeigt den Menü-Button standardmäßig nicht an', () => {
@@ -42,6 +69,17 @@ describe('Header', () => {
     button.click();
 
     expect(emitSpy).toHaveBeenCalled();
+  });
+
+  it('blendet den Menü-Button bei nur einem verfügbaren Bereich aus', () => {
+    component.auth.benutzer.set({
+      benutzername: 'sabine',
+      authorities: ['EINLASSKONTROLLE'],
+    });
+    fixture.componentRef.setInput('menueAnzeigen', true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.menue-button')).toBeNull();
   });
 
   it('zeigt das Hauptmenü, wenn es geöffnet ist', () => {

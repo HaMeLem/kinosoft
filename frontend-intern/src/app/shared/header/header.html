@@ -1,55 +1,82 @@
 <header class="app-header">
-  @if (menueAnzeigen()) {
-    <button
-      class="menue-button"
-      type="button"
-      aria-label="Menü öffnen"
-      title="Menü öffnen"
-      [attr.aria-expanded]="menueOffen()"
-      aria-controls="hauptmenue"
-      (click)="menueOeffnen.emit()"
-    >
-      ☰
-    </button>
-  }
+  <div class="header-hauptzeile">
+    @if (menueAnzeigen() && auth.berechtigteBereiche().length > 1) {
+      <button
+        class="menue-button"
+        type="button"
+        aria-label="Menü öffnen"
+        title="Menü öffnen"
+        [attr.aria-expanded]="menueOffen()"
+        aria-controls="hauptmenue"
+        (click)="menueOeffnen.emit()"
+      >
+        ☰
+      </button>
+    }
 
-  <div class="app-logo">
-    <strong>KinoSoft</strong>
-    <span>Intern</span>
+    <!-- Menü und Logo-Link gibt es nur, wenn ein Wechsel zwischen mehreren Bereichen möglich ist. -->
+    @if (auth.berechtigteBereiche().length > 1) {
+      <a class="app-logo" routerLink="/startseite" aria-label="Zur Startseite">
+        <strong>KinoSoft</strong>
+        <span>Intern</span>
+      </a>
+    } @else {
+      <div class="app-logo">
+        <strong>KinoSoft</strong>
+        <span>Intern</span>
+      </div>
+    }
+
+    @if (menueAnzeigen() && menueOffen() && auth.berechtigteBereiche().length > 1) {
+      <nav id="hauptmenue" class="hauptmenue" aria-label="Hauptmenü">
+        @if (auth.hatBerechtigung('EINLASSKONTROLLE') && !routeIstAktiv('/scanner')) {
+          <a routerLink="/scanner">Einlasskontrolle</a>
+        }
+        @if (auth.hatBerechtigung('FILMVORFUEHRUNG') && !routeIstAktiv('/saaluebersicht')) {
+          <a routerLink="/saaluebersicht">Filmvorführungen verwalten</a>
+        }
+      </nav>
+    }
+
+    <div class="benutzerbereich">
+      <div class="benutzerzeile">
+        <svg
+          class="benutzer-avatar"
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.42 0-8 2.24-8 5v3h16v-3c0-2.76-3.58-5-8-5Z"
+          />
+        </svg>
+        <span class="benutzername">{{ auth.benutzer()?.benutzername }}</span>
+      </div>
+      <button
+        class="logout-button"
+        type="button"
+        aria-label="Abmelden"
+        title="Abmelden"
+        (click)="abmelden.emit()"
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M10 17l5-5-5-5" />
+          <path d="M15 12H3" />
+          <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+        </svg>
+      </button>
+    </div>
   </div>
-
-  @if (menueAnzeigen() && menueOffen()) {
-    <nav id="hauptmenue" class="hauptmenue" aria-label="Hauptmenü">
-      @if (!routeIstAktiv('/scanner')) {
-        <a routerLink="/scanner">Einlasskontrolle</a>
-      }
-      @if (!routeIstAktiv('/saaluebersicht')) {
-        <a routerLink="/saaluebersicht">Filmvorführungen verwalten</a>
-      }
-    </nav>
-  }
-
-  <button
-    class="logout-button"
-    type="button"
-    aria-label="Abmelden"
-    title="Abmelden"
-    (click)="abmelden.emit()"
-  >
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.8"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M10 17l5-5-5-5" />
-      <path d="M15 12H3" />
-      <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
-    </svg>
-  </button>
 </header>

@@ -16,6 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmId;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechung;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.UnterbrechungId;
+import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechungsbeginn;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechungsende;
 import lombok.Getter;
 
@@ -108,7 +109,6 @@ public class Filmvorfuehrung {
                 HttpStatus.CONFLICT, 
                 "Vorfuehrung (Id: " + this.id + ") ist bereits unterbrochen. Bitte zuerst die aktuelle Unterbrechung beenden.");
         }
-        // Legt neue Unterbrechung an
         Unterbrechung unterbrechung = new Unterbrechung();
         this.unterbrechungen.put(unterbrechung.getUnterbrechungId(), unterbrechung);
         this.status = Status.UNTERBROCHEN;

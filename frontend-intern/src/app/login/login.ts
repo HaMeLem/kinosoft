@@ -1,5 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { Auth } from '../auth/auth';
 
 @Component({
   selector: 'app-login',
@@ -8,6 +11,9 @@ import { FormsModule } from '@angular/forms';
   styleUrl: './login.css',
 })
 export class Login {
+  private readonly auth = inject(Auth);
+  private readonly router = inject(Router);
+
   benutzername = '';
   passwort = '';
   fehlermeldung = '';
@@ -20,7 +26,13 @@ export class Login {
       return;
     }
 
-    // Die Anmeldung mit Testbenutzern ergänzen wir später.
-    this.fehlermeldung = 'Die Demo-Anmeldung ist noch nicht eingerichtet.';
+    this.auth.anmelden(this.benutzername.trim(), this.passwort).subscribe({
+      next: () => void this.router.navigateByUrl(this.auth.startziel()),
+      error: (fehler: HttpErrorResponse) => {
+        this.fehlermeldung = fehler.status === 401
+          ? 'Benutzername oder Passwort ist falsch.'
+          : 'Anmeldung momentan nicht möglich. Bitte versuche es erneut.';
+      },
+    });
   }
 }
