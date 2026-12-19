@@ -1,6 +1,9 @@
 package de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung;
 
 import lombok.Getter;
+
+import java.time.LocalDateTime;
+
 import org.jmolecules.ddd.annotation.Entity;
 import org.jmolecules.ddd.annotation.Identity;
 
@@ -11,13 +14,19 @@ public class Unterbrechung {
     private final Unterbrechungsbeginn unterbrechungsbeginn;
     private Unterbrechungsende unterbrechungsende;
 
-    // Unterbrechungsbeginn
     public Unterbrechung(
         UnterbrechungId unterbrechungId,
         Unterbrechungsbeginn unterbrechungsbeginn) {
             this.unterbrechungId = unterbrechungId;
             this.unterbrechungsbeginn = unterbrechungsbeginn;
             this.unterbrechungsende = null;
+    }
+
+    // Neue Unterbrechung mit Beginn anlegen
+    public Unterbrechung() {
+        this.unterbrechungId = UnterbrechungId.neu();
+        this.unterbrechungsbeginn = new Unterbrechungsbeginn(LocalDateTime.now());
+        this.unterbrechungsende = null;
     }
 
     // Rekonstruiere eine Unterbrechung mit Beginn und Ende bei Mapping aus der Datenbank

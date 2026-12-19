@@ -12,10 +12,13 @@ import de.wps.ddd.kino.filmvorfuehrung.domain.film.Filmlaufzeit;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Entity;
 import org.jmolecules.ddd.annotation.Identity;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmId;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechung;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.UnterbrechungId;
+import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechungsbeginn;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechungsende;
 import lombok.Getter;
 
@@ -87,9 +90,31 @@ public class Filmvorfuehrung {
     }
  
     /* --------------- Unterbrechungen --------------- */
-    public void unterbrecheFilmvorfuehrung(Unterbrechung unterbrechung){
+    public Unterbrechung unterbrecheFilmvorfuehrung(){
+        if(this.status == Status.GEPLANT) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, 
+                "Vorfuehrung (Id: " + this.id + ") hat noch nicht begonnen. Es kann noch keine Unterbrechung angelegt werden.");
+        }
+        if(this.status == Status.BEENDET) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, 
+                "Vorfuehrung (Id: " + this.id + ") ist bereits beendet. Es kann keine Unterbrechung mehr angelegt werden.");
+        }
+        if(this.status == Status.BEENDET) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, 
+                "Vorfuehrung (Id: " + this.id + ") wurde abgebrochen. Es kann keine Unterbrechung mehr angelegt werden.");
+        }
+        if(this.status == Status.UNTERBROCHEN) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, 
+                "Vorfuehrung (Id: " + this.id + ") ist unterbrochen. Es kann keine weitere Unterbrechung angelegt werden.");
+        }
+        Unterbrechung unterbrechung = new Unterbrechung();
         this.unterbrechungen.put(unterbrechung.getUnterbrechungId(), unterbrechung);
         this.status = Status.UNTERBROCHEN;
+        return unterbrechung;
     }
 
     public void setzeFilmvorfuehrungFort(Unterbrechung unterbrechung){
