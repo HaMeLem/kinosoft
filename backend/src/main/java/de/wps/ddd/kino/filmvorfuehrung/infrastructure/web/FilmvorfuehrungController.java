@@ -79,11 +79,4 @@ public class FilmvorfuehrungController {
             new UnterbrechungId(unterbrechungId));
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
-
-    @GetMapping("/filmvorfuehrungen/{vorfuehrungId}")
-    public ResponseEntity<FilmvorfuehrungResponseDto> holeFilmvorfuehrungMitId(
-            @PathVariable UUID vorfuehrungId) {
-                FilmvorfuehrungResponseDto responseDto = filmvorfuehrungService.holeFilmvorfuehrungMitVorfuehrungId(new VorfuehrungId(vorfuehrungId));
-        return ResponseEntity.status(HttpStatus.OK).body(responseDto);
-    }
 }
