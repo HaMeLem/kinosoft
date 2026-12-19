@@ -98,7 +98,7 @@ public class Filmvorfuehrung {
                 HttpStatus.CONFLICT, 
                 "Vorfuehrung (Id: " + this.id + ") ist bereits beendet. Es kann keine Unterbrechung mehr angelegt werden.");
         }
-        if(this.status == Status.BEENDET) {
+        if(this.status == Status.ABGEBROCHEN) {
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT, 
                 "Vorfuehrung (Id: " + this.id + ") wurde abgebrochen. Es kann keine Unterbrechung mehr angelegt werden.");
@@ -106,7 +106,7 @@ public class Filmvorfuehrung {
         if(this.status == Status.UNTERBROCHEN) {
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT, 
-                "Vorfuehrung (Id: " + this.id + ") ist unterbrochen. Es kann keine weitere Unterbrechung angelegt werden.");
+                "Vorfuehrung (Id: " + this.id + ") ist bereits unterbrochen. Bitte zuerst die aktuelle Unterbrechung beenden.");
         }
         // Legt neue Unterbrechung an
         Unterbrechung unterbrechung = new Unterbrechung();
@@ -126,7 +126,7 @@ public class Filmvorfuehrung {
                 HttpStatus.CONFLICT, 
                 "Vorfuehrung (Id: " + this.id + ") ist bereits beendet.");
         }
-        if(this.status == Status.BEENDET) {
+        if(this.status == Status.ABGEBROCHEN) {
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT, 
                 "Vorfuehrung (Id: " + this.id + ") wurde abgebrochen und kann nicht fortgesetzt werden.");
@@ -134,7 +134,7 @@ public class Filmvorfuehrung {
         if(this.status == Status.LAUFEND) {
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT, 
-                "Vorfuehrung (Id: " + this.id + ") ist nicht unterbrochen.");
+                "Vorfuehrung (Id: " + this.id + ") ist aktuell nicht unterbrochen.");
         }
         // Prüft, ob es eine Unterbrechung mit der UnterbrechungId gibt
         if(!(this.unterbrechungen.containsKey(unterbrechungId))) {
