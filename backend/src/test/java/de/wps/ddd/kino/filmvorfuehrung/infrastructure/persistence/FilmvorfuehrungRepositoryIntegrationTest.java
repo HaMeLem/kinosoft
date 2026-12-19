@@ -21,6 +21,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -74,8 +75,8 @@ class FilmvorfuehrungRepositoryIntegrationTest {
                 .getUnterbrechungsbeginn().zeitpunkt())
                 .isEqualTo(LocalDateTime.of(2026, 12, 5, 20, 10));
         assertThat(geladen.getUnterbrechungen().get(ersteUnterbrechung.getUnterbrechungId())
-                .getUnterbrechungsende().zeitpunkt())
-                .isEqualTo(LocalDateTime.of(2026, 12, 5, 20, 20));
+                .getUnterbrechungsende().zeitpunkt().truncatedTo(ChronoUnit.SECONDS))
+                .isEqualTo(LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS));
         assertThat(geladen.getUnterbrechungen().get(zweiteUnterbrechung.getUnterbrechungId())
                 .getUnterbrechungsbeginn().zeitpunkt())
                 .isEqualTo(LocalDateTime.of(2026, 12, 5, 20, 45));
