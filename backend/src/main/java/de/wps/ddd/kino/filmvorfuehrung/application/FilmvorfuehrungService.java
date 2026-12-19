@@ -6,26 +6,24 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
-import java.util.Map;
+
+import org.springframework.http.HttpStatus;
 
 import de.wps.ddd.kino.common.error.RessourceNichtGefunden;
 import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import de.wps.ddd.kino.common.domain.Kinooeffnungszeiten;
-import de.wps.ddd.kino.common.domain.Kinooeffnungszeiten;
+
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.BetriebstagResponseDto;
 import de.wps.ddd.kino.common.architecture.ApplicationService;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.Film;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmId;
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmRepository;
-import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.BetriebstagResponseDto;
-import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Filmvorfuehrung;
-import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.FilmvorfuehrungRepository;
-import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.Saal;
-import de.wps.ddd.kino.filmvorfuehrung.domain.vorfuehrung.VorfuehrungId;
-import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.BetriebstagResponseDto;
+import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechung;
 import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.FilmvorfuehrungResponseDto;
+import de.wps.ddd.kino.filmvorfuehrung.infrastructure.web.VorfuehrungUnterbrechenResponseDto;
 import org.springframework.transaction.annotation.Transactional;
 
 
@@ -174,75 +172,27 @@ public class FilmvorfuehrungService {
     }
 
     /* --------------- Unterbrechungen --------------- */
-/*  Für später
-    public UnterbrechungResponseDto unterbrechungsbeginnSpeichern(UnterbrechungBeginnenRequestDto requestDto) {
+    @Transactional
+    public VorfuehrungUnterbrechenResponseDto speichereUnterbrechungsbeginn(VorfuehrungId vorfuehrungId) {
           
-        VorfuehrungId vorfuehrungId = requestDto.vorfuehrungId();
-          
-        // Holt die Filmvorfuehrung mit der Id des Dto
-        Filmvorfuehrung filmvorfuehrung = filmvorfuehrungRepository.hole(vorfuehrungId)
-            .orElseThrow(() -> new RuntimeException("Vorführung mit der ID " + vorfuehrungId + " nicht gefunden"));
+        // Holt die Filmvorfuehrung mit der Id 
+        Optional<Filmvorfuehrung> filmvorfuehrungOptional = filmvorfuehrungRepository.hole(vorfuehrungId);
+        if(filmvorfuehrungOptional.isEmpty()){
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, 
+                "Vorfuehrung mit der ID " + vorfuehrungId + " nicht vorhanden");
+        }
+        Filmvorfuehrung filmvorfuehrung = filmvorfuehrungOptional.get();
 
-        // Neue Unterbrechung mit Id und Beginn erstellen
-        UnterbrechungId unterbrechungId = UnterbrechungId.neu();
-        Unterbrechung unterbrechung = new Unterbrechung(unterbrechungId, requestDto.unterbrechungsbeginn());
-
-        // Die neue Unterbrechung speichern
-        Map<UnterbrechungId,Unterbrechung> unterbrechungen = filmvorfuehrung.getUnterbrechungen();
-        unterbrechungen.put(unterbrechungId, unterbrechung);
+        // Speichert die neue Unterbrechung und setzt den Vorführungsstatus auf Unterbrochen
+        Unterbrechung unterbrechung = filmvorfuehrung.unterbrecheFilmvorfuehrung();
+        filmvorfuehrungRepository.speichere(filmvorfuehrung);
           
-        // Dto mit der Id der Filmvorführung und der neuvergebenen Id der angelegten Unterbrechung zurückgeben
-        UnterbrechungResponseDto responseDto = new UnterbrechungResponseDto(vorfuehrungId, unterbrechungId);
+        // FilmvorfuehrungId, UnterbrechungId und Unterbrechungsbeginn soll zurueck ans Frontend
+        VorfuehrungUnterbrechenResponseDto responseDto = new VorfuehrungUnterbrechenResponseDto(
+            vorfuehrungId, 
+            unterbrechung.getUnterbrechungId(), 
+            unterbrechung.getUnterbrechungsbeginn());
         return responseDto;
     }
-
-    public UnterbrechungResponseDto unterbrechungsendeSpeichern(UnterbrechungBeendenRequestDto requestDto) {
-          
-        VorfuehrungId vorfuehrungId = requestDto.vorfuehrungId();
-        UnterbrechungId unterbrechungId = requestDto.unterbrechungId();
-        Unterbrechungsende unterbrechungsende = requestDto.unterbrechungsende();
-
-        // Holt die Filmvorfuehrung mit der Id des Dto
-        Filmvorfuehrung filmvorfuehrung = filmvorfuehrungRepository.hole(vorfuehrungId)
-            .orElseThrow(() -> new RuntimeException("Vorführung mit der ID " + vorfuehrungId + " nicht gefunden"));
-
-        // Holt die Unterbrechung mit der Id des Dto aus der Map und speichert das Unterbrechungsende
-        Map<UnterbrechungId,Unterbrechung> unterbrechungen = filmvorfuehrung.getUnterbrechungen();
-        if(unterbrechungen.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Die Filmvorführunge mit der ID " + vorfuehrungId + " hat keine Unterbrechungen");
-        }
-        Unterbrechung unterbrechung = unterbrechungen.get(unterbrechungId);
-        unterbrechung.unterbrechungsendeSpeichern(unterbrechungsende);
-        unterbrechungen.put(unterbrechungId, unterbrechung);
-          
-        // Dto mit der Id der Filmvorführung und der neuvergebenen Id der angelegten Unterbrechung zurückgeben
-        UnterbrechungResponseDto responseDto = new UnterbrechungResponseDto(vorfuehrungId, unterbrechungId);
-        return responseDto;
-    }
-
-    public Map<UnterbrechungId,Unterbrechung> holeAlleUnterbrechungenEinerFilmvorfuehrung(VorfuehrungId vorfuehrungId) {
-          
-        Filmvorfuehrung filmvorfuehrung = filmvorfuehrungRepository.hole(vorfuehrungId)
-            .orElseThrow(() -> new RuntimeException("Vorführung mit der ID " + vorfuehrungId + " nicht gefunden"));
-
-        Map<UnterbrechungId,Unterbrechung> unterbrechungen = filmvorfuehrung.getUnterbrechungen();
-        if(unterbrechungen.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Die Filmvorführunge mit der ID " + vorfuehrungId + " hat keine Unterbrechungen");
-        }
-        return unterbrechungen;
-    }
-
-    public Unterbrechung holeUnterbrechungMitUnterbrechungsId(VorfuehrungId vorfuehrungId, UnterbrechungId unterbrechungId) {
-          
-        Filmvorfuehrung filmvorfuehrung = filmvorfuehrungRepository.hole(vorfuehrungId)
-            .orElseThrow(() -> new RuntimeException("Vorführung mit der ID " + vorfuehrungId + " nicht gefunden"));
-        Map<UnterbrechungId,Unterbrechung> unterbrechungen = filmvorfuehrung.getUnterbrechungen();
-        if(unterbrechungen.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unterbrechung mit der ID " + unterbrechungId + " nicht gefunden");
-        }
-        Unterbrechung unterbrechung = unterbrechungen.get(unterbrechungId);
-        return unterbrechung;
-    }
-
- */
 }

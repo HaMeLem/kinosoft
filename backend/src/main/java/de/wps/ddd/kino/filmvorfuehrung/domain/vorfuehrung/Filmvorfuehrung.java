@@ -12,10 +12,14 @@ import de.wps.ddd.kino.filmvorfuehrung.domain.film.Filmlaufzeit;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Entity;
 import org.jmolecules.ddd.annotation.Identity;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import de.wps.ddd.kino.filmvorfuehrung.domain.film.FilmId;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechung;
 import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.UnterbrechungId;
+import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechungsbeginn;
+import de.wps.ddd.kino.filmvorfuehrung.domain.unterbrechung.Unterbrechungsende;
 import lombok.Getter;
 
 @AggregateRoot
@@ -30,7 +34,7 @@ public class Filmvorfuehrung {
     private Status status;
     private final Werbelaufzeit werbelaufzeit = new Werbelaufzeit(15); // Die Werbung dauert immmer 15 Minuten
     private final FilmId filmId;
-    private Map<UnterbrechungId,Unterbrechung> unterbrechungen;
+    private Map<UnterbrechungId,Unterbrechung> unterbrechungen = new HashMap<>();
 
     public Filmvorfuehrung(
         VorfuehrungId id,
@@ -68,7 +72,7 @@ public class Filmvorfuehrung {
         LocalDateTime beginn =  this.geplanterBeginn.zeitpunkt();
         return beginn.plusMinutes(filmlaufzeit.minuten() + this.werbelaufzeit.minuten());
     }
-
+    
     public void starte(TatsaechlicherBeginn beginn) {
         // Prüfe, ob tatsächlicher Beginn not null ist
         Objects.requireNonNull(beginn, "beginn");
@@ -80,9 +84,36 @@ public class Filmvorfuehrung {
                 "Filmvorführung kann nur im Status GEPLANT gestartet werden"
         );
 
-
         // Beginn und Status setzen
         this.tatsaechlicherBeginn = beginn;
         this.status = Status.LAUFEND;
+    }
+ 
+    /* --------------- Unterbrechungen --------------- */
+    public Unterbrechung unterbrecheFilmvorfuehrung(){
+        if(this.status == Status.GEPLANT) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, 
+                "Vorfuehrung (Id: " + this.id + ") hat noch nicht begonnen. Es kann noch keine Unterbrechung angelegt werden.");
+        }
+        if(this.status == Status.BEENDET) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, 
+                "Vorfuehrung (Id: " + this.id + ") ist bereits beendet. Es kann keine Unterbrechung mehr angelegt werden.");
+        }
+        if(this.status == Status.ABGEBROCHEN) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, 
+                "Vorfuehrung (Id: " + this.id + ") wurde abgebrochen. Es kann keine Unterbrechung mehr angelegt werden.");
+        }
+        if(this.status == Status.UNTERBROCHEN) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, 
+                "Vorfuehrung (Id: " + this.id + ") ist bereits unterbrochen. Bitte zuerst die aktuelle Unterbrechung beenden.");
+        }
+        Unterbrechung unterbrechung = new Unterbrechung();
+        this.unterbrechungen.put(unterbrechung.getUnterbrechungId(), unterbrechung);
+        this.status = Status.UNTERBROCHEN;
+        return unterbrechung;
     }
 }
