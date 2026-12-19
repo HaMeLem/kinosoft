@@ -12,6 +12,7 @@ import { DatePipe } from '@angular/common';
     '[style.left.px]': 'positionPx',
     '[class.baldiger-start]': 'baldigerStart',
     '[class.ueberfaellig]': 'ueberfaellig',
+    '[class.laueft]': 'laeuft',
     '[style.width.px]': 'breitePx',
   },
 })
@@ -23,8 +24,8 @@ export class FilmvorfuehrungKachel {
   @Input() aktuelleZeit?: Date;
   @Input() betriebstagStart: Date | null = null;
 
-  // Außerdem unterstützen, falls die Kachel an anderen Stellen
-  // einfach mit dem allgemeineren Namen "vorfuehrung" verwendet wird.
+  // Alias für die Verwendung an Stellen, die den allgemeineren Namen
+  // "vorfuehrung" verwenden. Beide Eingaben zeigen auf dieselbe Datenquelle.
   @Input() set vorfuehrung(vorfuehrung: FilmvorfuehrungDto | undefined) {
     this.filmvorfuehrung = vorfuehrung;
   }
@@ -43,6 +44,10 @@ export class FilmvorfuehrungKachel {
     };
 
     return statusLabels[this.filmvorfuehrung.status] ?? this.filmvorfuehrung.status;
+  }
+
+  get laeuft(): boolean {
+    return this.filmvorfuehrung?.status === 'LAUFEND';
   }
 
   /**
@@ -94,8 +99,9 @@ export class FilmvorfuehrungKachel {
       && this.verbleibendeZeitMs <= 0;
   }
 
-
-  private berechnePosition(beginn: string): number {
+  // Positioniert die Kachel ab Betriebsbeginn; ohne Betriebsbeginn wird
+  // auf die bisherige Positionierung ab Mitternacht zurückgegriffen.
+  private berechnePosition(beginn: Date | string): number {
     const start = new Date(beginn);
 
     if (this.betriebstagStart) {
@@ -111,49 +117,63 @@ export class FilmvorfuehrungKachel {
   }
 
   get positionPx(): number {
-    if (!this.filmvorfuehrung) {
+    const beginn = this.kachelBeginn;
+    if (!beginn) {
       return 0;
     }
 
-    return this.berechnePosition(
-      this.filmvorfuehrung.geplanterBeginn
-    );
+    return this.berechnePosition(beginn);
+  }
+
+  get kachelBeginn(): Date | null {
+    const vorfuehrung = this.filmvorfuehrung;
+    if (!vorfuehrung) {
+      return null;
+    }
+
+    // Nach dem Start bestimmt der tatsächliche Beginn die Darstellung.
+    return new Date(vorfuehrung.tatsaechlicherBeginn ?? vorfuehrung.geplanterBeginn);
+  }
+
+  get kachelEnde(): Date | null {
+    const vorfuehrung = this.filmvorfuehrung;
+    const beginn = this.kachelBeginn;
+    if (!vorfuehrung || !beginn) {
+      return null;
+    }
+
+    if (!vorfuehrung.tatsaechlicherBeginn) {
+      return new Date(vorfuehrung.geplantesEnde);
+    }
+
+    // Nach dem Start wird das Ende aus tatsächlichem Beginn,
+    // Werbezeit und Filmlaufzeit berechnet.
+    const laufzeitMinuten = vorfuehrung.filmlaufzeit + vorfuehrung.werbelaufzeitMinuten;
+    return new Date(beginn.getTime() + laufzeitMinuten * 60_000);
   }
 
   get breitePx(): number {
-    if (!this.filmvorfuehrung) {
+    const beginn = this.kachelBeginn;
+    const ende = this.kachelEnde;
+    if (!beginn || !ende) {
       return 0;
     }
-    if(!this.filmvorfuehrung.tatsaechlicherBeginn)
-      //wenn Filmvorfuehrung noch nicht gestartet
-    {
-    const beginn = new Date(this.filmvorfuehrung.geplanterBeginn);
-    const ende = new Date(this.filmvorfuehrung.geplantesEnde);
+
     const dauerMs = Math.max(0, ende.getTime() - beginn.getTime());
     return dauerMs / 3_600_000 * this.stundenBlockBreitePx;
-    }
-    const dauerMinuten = this.filmvorfuehrung.filmlaufzeit + this.filmvorfuehrung.werbelaufzeitMinuten ;
-    // rechnet Minuten in Pixel um
-    return Math.max(0, dauerMinuten) / 60 * this.stundenBlockBreitePx;
-    /* auskommentiert beim Merge von dev in feature/us4.2
-    return this.berechnePosition(
-      this.filmvorfuehrung.geplanterBeginn
-    ); */
   }
 
   // Erweiterung zur Berechnung der Werbelaufzeit
-
   get werbungEndetUm(): number | null {
     if (!this.filmvorfuehrung?.tatsaechlicherBeginn) {
       return null;
     }
-
-    return new Date(this.filmvorfuehrung.tatsaechlicherBeginn).getTime()
-      + this.filmvorfuehrung.werbelaufzeitMinuten * 60_000;
-  }
     // DateObjekt mit tatsächlichem Beginn erstellen
     // getTime()holt den Zeitstempel (in Millisekunden) von DateObjekt mit tatsächlichem Beginn
     //Werbelaufzeit in Minuten wird in Millisekunden umgerechnet
+    return new Date(this.filmvorfuehrung.tatsaechlicherBeginn).getTime()
+      + this.filmvorfuehrung.werbelaufzeitMinuten * 60_000;
+  }
 
 
     // Berechnet die Breite des Werbeblocks in Pixeln
@@ -164,59 +184,21 @@ export class FilmvorfuehrungKachel {
       return 0;
     }
 
-  return Math.max(0, vorfuehrung.werbelaufzeitMinuten)
-    / 60
-    * this.stundenBlockBreitePx;
-    }
+    return Math.max(0, vorfuehrung.werbelaufzeitMinuten)
+      / 60
+      * this.stundenBlockBreitePx;
+  }
 
 //Berechnet den Platz für den Text hinter dem Werbeblock in Pixeln, wenn tats. Beginn gesetzt ist
   get werbungTextVersatzPx(): number {
     if (!this.filmvorfuehrung?.tatsaechlicherBeginn) {
-    return 0;
+      return 0;
     }
 
     return this.werbungBreitePx;
-    }
+  }
 
   positionFuerVorfuehrung(vorfuehrung: FilmvorfuehrungDto): number {
-    return this.berechnePosition(vorfuehrung.geplanterBeginn);
+    return this.berechnePosition(vorfuehrung.tatsaechlicherBeginn ?? vorfuehrung.geplanterBeginn);
   }
 }
-
-  /*
-    get breitePx(): number {
-      if (!this.filmvorfuehrung) {
-        return 0;
-      }
-
-      const beginn = new Date(this.filmvorfuehrung.geplanterBeginn);
-      const ende = new Date(this.filmvorfuehrung.geplantesEnde);
-      const dauerMs = Math.max(0, ende.getTime() - beginn.getTime());
-      return dauerMs / 3_600_000 * this.stundenBlockBreitePx;
-    }
-
-   */
-
-/*
-  breiteFuerVorfuehrung(vorfuehrung: FilmvorfuehrungDto): number {
-    const beginn = new Date(vorfuehrung.geplanterBeginn);
-    const ende = new Date(vorfuehrung.geplantesEnde);
-    const dauerMs = Math.max(0, ende.getTime() - beginn.getTime());
-    return dauerMs / 3_600_000 * this.stundenBlockBreitePx;
-  }
-
- */
-
-
-/*
-diese Kachel erweitern um Zeitpunkt zu berechnen, an dem Werbung endet
-Werbeblock beginnt, ab dem tatsächlicher Beginn auf jetzt gesetzt wird
-html und css anpassen, um Werbeblock visuell darzustellen
-Werbeblock soll in Kachel lila erscheinen und mit einem "W" gekennzeichnet sein
-zusätzlich soll das innere der Kachel "Film A",... sich in dem Filmblock befinden (nicht im Werbungsblock)
-*/
-
-/*
- Komponente, die die Kacheln mit den Filmvorführungen präsentiert
- Zeigt an: Filmtitel, GeplanterBeginn - GeplantesEnde, Status (bzw Countdown) -> verändert Farbe der Kachel
- */
