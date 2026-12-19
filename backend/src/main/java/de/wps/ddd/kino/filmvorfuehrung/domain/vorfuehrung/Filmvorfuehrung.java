@@ -101,7 +101,7 @@ public class Filmvorfuehrung {
                 HttpStatus.CONFLICT, 
                 "Vorfuehrung (Id: " + this.id + ") ist bereits beendet. Es kann keine Unterbrechung mehr angelegt werden.");
         }
-        if(this.status == Status.BEENDET) {
+        if(this.status == Status.ABGEBROCHEN) {
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT, 
                 "Vorfuehrung (Id: " + this.id + ") wurde abgebrochen. Es kann keine Unterbrechung mehr angelegt werden.");
@@ -109,7 +109,7 @@ public class Filmvorfuehrung {
         if(this.status == Status.UNTERBROCHEN) {
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT, 
-                "Vorfuehrung (Id: " + this.id + ") ist unterbrochen. Es kann keine weitere Unterbrechung angelegt werden.");
+                "Vorfuehrung (Id: " + this.id + ") ist bereits unterbrochen. Bitte zuerst die aktuelle Unterbrechung beenden.");
         }
         Unterbrechung unterbrechung = new Unterbrechung();
         this.unterbrechungen.put(unterbrechung.getUnterbrechungId(), unterbrechung);
