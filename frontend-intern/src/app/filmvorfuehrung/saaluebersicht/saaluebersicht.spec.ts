@@ -3,7 +3,7 @@ import localeDe from '@angular/common/locales/de';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { Saaluebersicht } from './saaluebersicht';
 import { FilmvorfuehrungDto } from '../dtos/filmvorfuehrungDto';
 import { FilmvorfuehrungService } from '../services/filmvorfuehrungService';
@@ -153,6 +153,48 @@ describe('Saaluebersicht', () => {
 
     expect(filmvorfuehrungService.starteFilmvorfuehrung)
       .toHaveBeenCalledOnceWith(vorfuehrung.filmvorfuehrungId);
+    expect(component.vorfuehrungZumStarten()).toBeNull();
+  });
+
+  it('verhindert einen zweiten Startaufruf, solange der erste noch läuft', () => {
+    const vorfuehrung: FilmvorfuehrungDto = {
+      filmvorfuehrungId: 'filmvorfuehrung-in-arbeit',
+      filmtitel: 'Testfilm',
+      filmlaufzeit: 100,
+      geplanterBeginn: '2026-11-18T14:00:00',
+      geplantesEnde: '2026-11-18T16:00:00',
+      tatsaechlicherBeginn: null,
+      saal: 'Kleiner Saal',
+      status: 'GEPLANT',
+      werbelaufzeitMinuten: 15,
+    };
+    // Die Testantwort bleibt offen, bis der Test den Request ausdrücklich abschließt.
+    const startAntwort = new Subject<string>();
+    component.filmvorfuehrungen.set([vorfuehrung]);
+    filmvorfuehrungService.starteFilmvorfuehrung.and.returnValue(startAntwort);
+    component.startButtonGeklickt('Kleiner Saal');
+    fixture.detectChanges();
+
+    component.vorfuehrungJetztStarten();
+    fixture.detectChanges();
+
+    const playButton: HTMLButtonElement =
+      fixture.nativeElement.querySelector('.saal-starten');
+    const bestaetigenButton: HTMLButtonElement =
+      fixture.nativeElement.querySelector('.start-bestaetigen');
+    expect(playButton.disabled).toBeTrue();
+    expect(bestaetigenButton.disabled).toBeFalse();
+    expect(component.startendeVorfuehrungen().has(vorfuehrung.filmvorfuehrungId)).toBeTrue();
+
+    component.vorfuehrungJetztStarten();
+    expect(filmvorfuehrungService.starteFilmvorfuehrung)
+      .toHaveBeenCalledOnceWith(vorfuehrung.filmvorfuehrungId);
+
+    startAntwort.next('2026-11-18T14:35:00');
+    startAntwort.complete();
+    fixture.detectChanges();
+
+    expect(component.startendeVorfuehrungen().has(vorfuehrung.filmvorfuehrungId)).toBeFalse();
     expect(component.vorfuehrungZumStarten()).toBeNull();
   });
 

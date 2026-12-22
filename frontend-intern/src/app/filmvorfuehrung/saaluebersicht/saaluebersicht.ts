@@ -8,7 +8,7 @@ import { LogoutDialog } from '../../shared/logout-dialog/logout-dialog';
 import { FilmvorfuehrungDto } from '../dtos/filmvorfuehrungDto';
 import { BetriebstagDto, FilmvorfuehrungService } from '../services/filmvorfuehrungService';
 import { FilmvorfuehrungKachel } from '../filmvorfuehrung-kachel/filmvorfuehrung-kachel';
-import { map, of, switchMap } from 'rxjs';
+import { finalize, map, of, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-saaluebersicht',
@@ -60,6 +60,8 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
   readonly ladefehler = signal<string | null>(null);
   readonly ruecksprungAnzeigen = signal(false);
   readonly vorfuehrungZumStarten = signal<FilmvorfuehrungDto | null>(null);
+  // IDs verhindern parallele Startaufrufe derselben Vorführung.
+  readonly startendeVorfuehrungen = signal<ReadonlySet<string>>(new Set());
 
   // Liefert alle Vorführungen für den angegebenen Saal.
   vorfuehrungenFuerSaal(saalName: string): FilmvorfuehrungDto[] {
@@ -79,6 +81,13 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
         && jetzt > geplanterBeginn
         && jetzt < geplantesEnde;
     }) ?? null;
+  }
+
+  startButtonDeaktiviert(saalName: string): boolean {
+    const vorfuehrung = this.aktuelleVorfuehrungFuerSaal(saalName);
+
+    return !vorfuehrung
+      || this.startendeVorfuehrungen().has(vorfuehrung.filmvorfuehrungId);
   }
 
   startButtonGeklickt(saalName: string): void {
@@ -105,9 +114,25 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
     }
 
     const gestarteteVorfuehrungId = vorfuehrungZumStarten.filmvorfuehrungId;
+    // Zusätzliche Absicherung zur Sperre des Play-Buttons im Template.
+    if (this.startendeVorfuehrungen().has(gestarteteVorfuehrungId)) {
+      return;
+    }
+
+    this.startendeVorfuehrungen.update(ids => new Set(ids).add(gestarteteVorfuehrungId));
     this.filmvorfuehrungApi
       .starteFilmvorfuehrung(gestarteteVorfuehrungId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
+          // Die Sperre gilt bis zum Abschluss, Fehler oder Abbruch des Requests.
+          this.startendeVorfuehrungen.update(ids => {
+            const neueIds = new Set(ids);
+            neueIds.delete(gestarteteVorfuehrungId);
+            return neueIds;
+          });
+        })
+      )
       .subscribe({
         next: tatsaechlicherBeginn => {
           this.filmvorfuehrungen.update(vorfuehrungen =>
@@ -118,7 +143,10 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
             )
           );
           this.ladefehler.set(null);
-          this.startAbbrechen();
+          // Eine ältere Antwort darf keinen inzwischen geöffneten anderen Dialog schließen.
+          if (this.vorfuehrungZumStarten()?.filmvorfuehrungId === gestarteteVorfuehrungId) {
+            this.startAbbrechen();
+          }
         },
         error: () => {
           this.ladefehler.set('Filmvorführung konnte nicht gestartet werden.');
