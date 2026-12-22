@@ -115,7 +115,7 @@ class FilmvorfuehrungControllerHttpTest {
                 .thenReturn(filmvorfuehrung);
 
         mockMvc.perform(
-                        post("/api/intern/filmvorfuehrungen/{vorfuehrungId}/starten", id)
+                        post("/api/intern/filmvorfuehrung/{vorfuehrungId}/starten", id)
                 )
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tatsaechlicherBeginn")
@@ -138,7 +138,7 @@ class FilmvorfuehrungControllerHttpTest {
 
         // Simuliert POST Anfrage
         mockMvc.perform(
-                        post("/api/intern/filmvorfuehrungen/{vorfuehrungId}/starten", id)
+                        post("/api/intern/filmvorfuehrung/{vorfuehrungId}/starten", id)
                 )
                 .andExpect(status().isNotFound());
 
