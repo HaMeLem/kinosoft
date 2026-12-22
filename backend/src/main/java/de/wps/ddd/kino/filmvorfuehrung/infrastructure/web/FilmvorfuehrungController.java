@@ -38,7 +38,7 @@ public class FilmvorfuehrungController {
         return ResponseEntity.ok(filmvorfuehrungService.holeAlleSaele());
     }   
 
-    @PostMapping("/filmvorfuehrungen/{vorfuehrungId}/starten")
+    @PostMapping("/filmvorfuehrung/{vorfuehrungId}/starten")
     public ResponseEntity<FilmvorfuehrungStartResponseDto> starteFilmvorfuehrung(@PathVariable UUID vorfuehrungId) {
         {
             // Vorführung starten und die gestartete Vorführung entgegennehmen
@@ -55,14 +55,14 @@ public class FilmvorfuehrungController {
         }
     }
 
-    @PostMapping("filmvorfuehrungen/{vorfuehrungId}/unterbrechen")
+    @PostMapping("filmvorfuehrung/{vorfuehrungId}/unterbrechen")
     public ResponseEntity<VorfuehrungUnterbrechenResponseDto> unterbrecheFilmvorfuehrung(
             @PathVariable UUID vorfuehrungId) {
         VorfuehrungUnterbrechenResponseDto responseDto = filmvorfuehrungService.speichereUnterbrechungsbeginn(new VorfuehrungId(vorfuehrungId));
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
 
-    @PostMapping("filmvorfuehrungen/{vorfuehrungId}/{unterbrechungId}/fortsetzen")
+    @PostMapping("filmvorfuehrung/{vorfuehrungId}/{unterbrechungId}/fortsetzen")
     public ResponseEntity<VorfuehrungFortsetzenResponseDto> setzeFilmvorfuehrungFort(
             @PathVariable UUID vorfuehrungId,
             @PathVariable UUID unterbrechungId) {
