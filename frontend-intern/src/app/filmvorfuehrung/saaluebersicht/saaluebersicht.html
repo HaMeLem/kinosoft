@@ -41,7 +41,18 @@
 
       @for (saal of saele(); track saal.id) {
         <div class="saalzeile">
-          <h2>{{ saal.name }}</h2>
+          <div class="saal-steuerung">
+            <h2>{{ saal.name }}</h2>
+            <button
+              type="button"
+              class="saal-starten"
+              [attr.aria-label]="'Vorführung in ' + saal.name + ' starten'"
+              [disabled]="startButtonDeaktiviert(saal.name)"
+              (click)="startButtonGeklickt(saal.name)"
+            >
+              <span aria-hidden="true"></span>
+            </button>
+          </div>
 
           <div class="zeitbereich">
             @for (vorfuehrung of vorfuehrungenFuerSaal(saal.name); track vorfuehrung.filmvorfuehrungId) {
@@ -66,6 +77,32 @@
 
     </div>
   </section>
+
+  @if (vorfuehrungZumStarten(); as vorfuehrung) {
+    <div class="start-modal-hintergrund">
+      <section
+        class="start-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Start der Filmvorführung bestätigen"
+      >
+        <p class="start-modal-film">{{ vorfuehrung.filmtitel }}</p>
+        <p class="start-modal-saal">{{ vorfuehrung.saal }}</p>
+        <div class="start-modal-aktionen">
+          <button
+            type="button"
+            class="start-bestaetigen"
+            (click)="vorfuehrungJetztStarten()"
+          >
+            Jetzt starten
+          </button>
+          <button type="button" class="start-abbrechen" (click)="startAbbrechen()">
+            Abbrechen
+          </button>
+        </div>
+      </section>
+    </div>
+  }
 
   @if (ruecksprungAnzeigen()) {
     <div class="zeitnavigation">

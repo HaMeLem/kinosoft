@@ -3,8 +3,9 @@ import localeDe from '@angular/common/locales/de';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { Saaluebersicht } from './saaluebersicht';
+import { FilmvorfuehrungDto } from '../dtos/filmvorfuehrungDto';
 import { FilmvorfuehrungService } from '../services/filmvorfuehrungService';
 
 registerLocaleData(localeDe);
@@ -12,24 +13,25 @@ registerLocaleData(localeDe);
 describe('Saaluebersicht', () => {
   let component: Saaluebersicht;
   let fixture: ComponentFixture<Saaluebersicht>;
+  let filmvorfuehrungService: jasmine.SpyObj<FilmvorfuehrungService>;
 
   beforeEach(async () => {
+    filmvorfuehrungService = jasmine.createSpyObj<FilmvorfuehrungService>(
+      'FilmvorfuehrungService',
+      ['holeBetriebstag', 'starteFilmvorfuehrung']
+    );
+    filmvorfuehrungService.holeBetriebstag.and.returnValue(of({
+      oeffnet: '2026-11-18T08:00:00',
+      schliesst: '2026-11-19T03:00:00',
+      filmvorfuehrungen: [],
+    }));
+
     await TestBed.configureTestingModule({
       imports: [Saaluebersicht],
       providers: [
         provideHttpClient(),
         provideRouter([]),
-        {
-          provide: FilmvorfuehrungService,
-
-          useValue: {
-            holeBetriebstag: () => of({
-              oeffnet: '2026-11-18T08:00:00',
-              schliesst: '2026-11-19T03:00:00',
-              filmvorfuehrungen: [],
-            }),
-          },
-        },
+        { provide: FilmvorfuehrungService, useValue: filmvorfuehrungService },
       ],
     }).compileComponents();
 
@@ -53,6 +55,147 @@ describe('Saaluebersicht', () => {
     expect(saele.length).toBe(2);
     expect(saele[0].textContent).toContain('Kleiner Saal');
     expect(saele[1].textContent).toContain('Großer Saal');
+  });
+
+  it('setzt nach erfolgreichem Start den tatsächlichen Beginn und den Status auf laufend', () => {
+    const vorfuehrung: FilmvorfuehrungDto = {
+      filmvorfuehrungId: 'filmvorfuehrung-1',
+      filmtitel: 'Testfilm',
+      filmlaufzeit: 100,
+      geplanterBeginn: '2026-11-18T14:00:00',
+      geplantesEnde: '2026-11-18T16:00:00',
+      tatsaechlicherBeginn: null,
+      saal: 'Kleiner Saal',
+      status: 'GEPLANT',
+      werbelaufzeitMinuten: 15,
+    };
+    const tatsaechlicherBeginn = '2026-11-18T14:35:00';
+    component.filmvorfuehrungen.set([vorfuehrung]);
+    filmvorfuehrungService.starteFilmvorfuehrung.and.returnValue(of(tatsaechlicherBeginn));
+
+    component.startButtonGeklickt('Kleiner Saal');
+    fixture.detectChanges();
+
+    expect(filmvorfuehrungService.starteFilmvorfuehrung).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('.start-modal-film').textContent)
+      .toContain('Testfilm');
+    expect(fixture.nativeElement.querySelector('.start-modal-saal').textContent)
+      .toContain('Kleiner Saal');
+
+    fixture.nativeElement.querySelector('.start-abbrechen').click();
+    expect(component.vorfuehrungZumStarten()).toBeNull();
+    expect(filmvorfuehrungService.starteFilmvorfuehrung).not.toHaveBeenCalled();
+
+    component.startButtonGeklickt('Kleiner Saal');
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('.start-bestaetigen').click();
+    expect(filmvorfuehrungService.starteFilmvorfuehrung)
+      .toHaveBeenCalledOnceWith(vorfuehrung.filmvorfuehrungId);
+    expect(component.filmvorfuehrungen()[0]).toEqual({
+      ...vorfuehrung,
+      status: 'LAUFEND',
+      tatsaechlicherBeginn,
+    });
+    expect(component.vorfuehrungZumStarten()).toBeNull();
+  });
+
+  it('aktiviert den Play-Button nur zwischen geplantem Beginn und geplantem Ende', () => {
+    const vorfuehrung: FilmvorfuehrungDto = {
+      filmvorfuehrungId: 'filmvorfuehrung-zeitfenster',
+      filmtitel: 'Testfilm',
+      filmlaufzeit: 100,
+      geplanterBeginn: '2026-11-18T14:00:00',
+      geplantesEnde: '2026-11-18T16:00:00',
+      tatsaechlicherBeginn: null,
+      saal: 'Kleiner Saal',
+      status: 'GEPLANT',
+      werbelaufzeitMinuten: 15,
+    };
+    const playButton: HTMLButtonElement =
+      fixture.nativeElement.querySelector('.saal-starten');
+
+    component.filmvorfuehrungen.set([vorfuehrung]);
+
+    component.jetzt.set(new Date(2026, 10, 18, 14, 0));
+    fixture.detectChanges();
+    expect(playButton.disabled).toBeTrue();
+
+    component.jetzt.set(new Date(2026, 10, 18, 14, 0, 0, 1));
+    fixture.detectChanges();
+    expect(playButton.disabled).toBeFalse();
+
+    component.jetzt.set(new Date(2026, 10, 18, 16, 0));
+    fixture.detectChanges();
+    expect(playButton.disabled).toBeTrue();
+  });
+
+  it('startet die Vorführung nach Bestätigung auch, wenn das Zeitfenster inzwischen abgelaufen ist', () => {
+    const vorfuehrung: FilmvorfuehrungDto = {
+      filmvorfuehrungId: 'filmvorfuehrung-abgelaufen',
+      filmtitel: 'Testfilm',
+      filmlaufzeit: 100,
+      geplanterBeginn: '2026-11-18T14:00:00',
+      geplantesEnde: '2026-11-18T16:00:00',
+      tatsaechlicherBeginn: null,
+      saal: 'Kleiner Saal',
+      status: 'GEPLANT',
+      werbelaufzeitMinuten: 15,
+    };
+    component.filmvorfuehrungen.set([vorfuehrung]);
+
+    component.startButtonGeklickt('Kleiner Saal');
+    component.jetzt.set(new Date(2026, 10, 18, 16, 0));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.start-bestaetigen').disabled).toBeFalse();
+    filmvorfuehrungService.starteFilmvorfuehrung.and.returnValue(of('2026-11-18T16:00:00'));
+    component.vorfuehrungJetztStarten();
+
+    expect(filmvorfuehrungService.starteFilmvorfuehrung)
+      .toHaveBeenCalledOnceWith(vorfuehrung.filmvorfuehrungId);
+    expect(component.vorfuehrungZumStarten()).toBeNull();
+  });
+
+  it('verhindert einen zweiten Startaufruf, solange der erste noch läuft', () => {
+    const vorfuehrung: FilmvorfuehrungDto = {
+      filmvorfuehrungId: 'filmvorfuehrung-in-arbeit',
+      filmtitel: 'Testfilm',
+      filmlaufzeit: 100,
+      geplanterBeginn: '2026-11-18T14:00:00',
+      geplantesEnde: '2026-11-18T16:00:00',
+      tatsaechlicherBeginn: null,
+      saal: 'Kleiner Saal',
+      status: 'GEPLANT',
+      werbelaufzeitMinuten: 15,
+    };
+    // Die Testantwort bleibt offen, bis der Test den Request ausdrücklich abschließt.
+    const startAntwort = new Subject<string>();
+    component.filmvorfuehrungen.set([vorfuehrung]);
+    filmvorfuehrungService.starteFilmvorfuehrung.and.returnValue(startAntwort);
+    component.startButtonGeklickt('Kleiner Saal');
+    fixture.detectChanges();
+
+    component.vorfuehrungJetztStarten();
+    fixture.detectChanges();
+
+    const playButton: HTMLButtonElement =
+      fixture.nativeElement.querySelector('.saal-starten');
+    const bestaetigenButton: HTMLButtonElement =
+      fixture.nativeElement.querySelector('.start-bestaetigen');
+    expect(playButton.disabled).toBeTrue();
+    expect(bestaetigenButton.disabled).toBeFalse();
+    expect(component.startendeVorfuehrungen().has(vorfuehrung.filmvorfuehrungId)).toBeTrue();
+
+    component.vorfuehrungJetztStarten();
+    expect(filmvorfuehrungService.starteFilmvorfuehrung)
+      .toHaveBeenCalledOnceWith(vorfuehrung.filmvorfuehrungId);
+
+    startAntwort.next('2026-11-18T14:35:00');
+    startAntwort.complete();
+    fixture.detectChanges();
+
+    expect(component.startendeVorfuehrungen().has(vorfuehrung.filmvorfuehrungId)).toBeFalse();
+    expect(component.vorfuehrungZumStarten()).toBeNull();
   });
 
   it('soll die Zeitachse von 08 bis 03 Uhr am Folgetag anzeigen', () => {

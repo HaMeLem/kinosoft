@@ -2,7 +2,7 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { MockDatenService } from './mockDatenService';
-import { SaalService } from './saal';
+import { SaalService } from './saalService';
 
 describe('MockDatenService', () => {
 

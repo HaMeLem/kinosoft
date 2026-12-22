@@ -1,6 +1,7 @@
 :host {
   position: absolute;
   top: 12.5%;
+  z-index: 0;
   min-width: 80px;
   box-sizing: border-box;
   height: 75%;
@@ -28,6 +29,14 @@
   background-color: #FDE5E5;
   border-color: #F2BFBF;
   color: #A52424;
+}
+
+/* Laufende Vorführung */
+:host(.laueft) {
+  background-color: #dcfce7;
+  border-color: #74ce97;
+  border-width: 3px;
+  color: #166534;
 }
 
 .kachel-inhalt {
@@ -64,5 +73,15 @@
   left: 0;
   top: 0;
   bottom: 0;
-  background-color: #C5AEE380;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #d1b8ea;
+  color: #4b5563;
+}
+
+.kachel-inhalt {
+  position: relative;
+  z-index: 2;
 }
