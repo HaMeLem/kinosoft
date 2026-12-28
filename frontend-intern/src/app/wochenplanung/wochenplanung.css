@@ -1,0 +1,158 @@
+.wochenplanung {
+  min-height: 100dvh;
+  background: #f8fafc;
+  font-family: Arial, sans-serif;
+  color: #202326;
+}
+
+.planungsschritte {
+  background: #fff;
+  border-bottom: 1px solid #e8e8e8;
+  padding: 1rem;
+}
+
+.planungsschritte ol {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planungsschritte li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #64748b;
+  font-size: 0.875rem;
+}
+
+.planungsschritte li:not(:last-child)::after {
+  content: "";
+  width: 2rem;
+  height: 1px;
+  background: #cbd5e1;
+  margin-left: 0.5rem;
+}
+
+.planungsschritte li span {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: #e2e8f0;
+}
+
+.planungsschritte .aktiv {
+  color: #202326;
+  font-weight: 700;
+}
+
+.planungsschritte .aktiv span {
+  background: #202326;
+  color: #fff;
+}
+
+.inhalt {
+  padding: 1.5rem 2rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.wocheninfo {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  color: #475569;
+  font-size: 0.875rem;
+}
+
+.wochenplan-scroll {
+  overflow: auto;
+  max-height: 70vh;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.wochenplan {
+  width: 100%;
+  min-width: 1164px;
+  table-layout: fixed;
+  border-spacing: 0;
+  font-size: 0.8125rem;
+}
+
+.zeitspalte {
+  width: 72px;
+}
+
+.wochenplan th,
+.wochenplan td {
+  box-sizing: border-box;
+  border-right: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.wochenplan thead th {
+  position: sticky;
+  background: #f1f5f9;
+  color: #334155;
+  z-index: 2;
+}
+
+.wochenplan thead tr:first-child th {
+  top: 0;
+  height: 48px;
+}
+
+.wochenplan thead tr:nth-child(2) th {
+  top: 48px;
+  height: 32px;
+  font-size: 0.75rem;
+}
+
+.tag-kopf small {
+  display: block;
+  margin-top: 3px;
+  font-weight: 400;
+}
+
+.wochenplan .eckfeld {
+  left: 0;
+  z-index: 4;
+}
+
+.zeitlabel {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #f8fafc;
+  color: #475569;
+}
+
+.wochenplan tbody td,
+.wochenplan tbody th {
+  height: 44px;
+}
+
+.wochenplan .tagesbeginn {
+  border-left: 2px solid #cbd5e1;
+}
+
+@media (max-width: 700px) {
+  .inhalt {
+    padding: 1rem 0.5rem;
+  }
+
+  .planungsschritte li:not(:last-child)::after {
+    width: 0.75rem;
+  }
+}

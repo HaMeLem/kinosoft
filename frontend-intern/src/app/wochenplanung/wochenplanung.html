@@ -1,0 +1,88 @@
+<main class="wochenplanung">
+  <app-header
+    [menueAnzeigen]="true"
+    [menueOffen]="menueOffen()"
+    (menueOeffnen)="menueOffen.set(!menueOffen())"
+    (abmelden)="abmeldungOffen.set(true)"
+  ></app-header>
+
+  <nav class="planungsschritte" aria-label="Planungsschritte">
+    <ol>
+      <li><span>1</span> Ausleihen</li>
+      <li><span>2</span> Kombinieren</li>
+      <li class="aktiv" aria-current="step">
+        <span>3</span> Planen
+      </li>
+    </ol>
+  </nav>
+
+  <section class="inhalt">
+    <h1>Wochenplanung</h1>
+
+    <p class="wocheninfo">
+      <strong>KW {{ kalenderwoche }}</strong>
+      {{ wochenzeitraum }}
+    </p>
+
+    <div
+      class="wochenplan-scroll"
+      tabindex="0"
+      role="region"
+      aria-label="Wochenplan"
+    >
+      <table class="wochenplan">
+        <colgroup>
+          <col class="zeitspalte" />
+          <col span="14" />
+        </colgroup>
+
+        <thead>
+        <tr>
+          <th class="eckfeld" rowspan="2" scope="col">
+            Uhrzeit
+          </th>
+
+          @for (tag of tage; track tag.name) {
+            <th colspan="2" class="tag-kopf">
+              <strong>{{ tag.name }}</strong>
+              <small>{{ tag.datum }}</small>
+            </th>
+          }
+        </tr>
+
+        <tr>
+          @for (tag of tage; track tag.name) {
+            @for (saal of saele; track saal) {
+              <th scope="col" [class.tagesbeginn]="saal === 'Saal 1'">
+                {{ saal }}
+              </th>
+            }
+          }
+        </tr>
+        </thead>
+
+        <tbody>
+          @for (uhrzeit of uhrzeiten; track uhrzeit) {
+            <tr>
+              <th class="zeitlabel" scope="row">
+                {{ uhrzeit }}
+              </th>
+
+              @for (tag of tage; track tag.name) {
+                @for (saal of saele; track saal) {
+                  <td [class.tagesbeginn]="saal === 'Saal 1'"></td>
+                }
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  @if (abmeldungOffen()) {
+    <app-logout-dialog
+      (schliessen)="abmeldungOffen.set(false)"
+    ></app-logout-dialog>
+  }
+</main>

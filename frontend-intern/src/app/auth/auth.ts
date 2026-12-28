@@ -21,6 +21,11 @@ export class Auth {
       route: '/saaluebersicht',
       berechtigung: 'FILMVORFUEHRUNG',
     },
+    {
+      titel: 'Wochenplanung',
+      route: '/wochenplanung',
+      berechtigung: 'WOCHENPLANUNG',
+    },
   ];
 
   // Das Backend hält die Anmeldung in einer Session; Angular speichert kein Authentifizierungs-Token.
