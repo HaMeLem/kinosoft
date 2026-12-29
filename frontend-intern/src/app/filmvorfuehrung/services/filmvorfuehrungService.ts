@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { FilmvorfuehrungDto } from '../dtos/filmvorfuehrungDto';
+import {UnterbrechungDto} from '../dtos/unterbrechungDto';
 
 interface BackendFilmvorfuehrung {
   id: { uuid: string };
@@ -9,6 +10,7 @@ interface BackendFilmvorfuehrung {
   tatsaechlicherBeginn: { zeitpunkt: string } | null;
   geplantesEnde: string;
   saal: 'KLEINER_SAAL' | 'GROSSER_SAAL';
+  unterbrechungen: Record<string, UnterbrechungDto>;
   status: string;
   filmtitel: { titel: string };
   filmlaufzeit: { minuten: number };
@@ -62,11 +64,28 @@ export class FilmvorfuehrungService {
   starteFilmvorfuehrung(vorfuehrungId: string): Observable<string> {
     return this.http
       .post<{ tatsaechlicherBeginn: string }>(
-        `${this.apiUrl}/${vorfuehrungId}/starten`,
+        //`${this.apiUrl}/${vorfuehrungId}/starten`,
+        `/api/intern/filmvorfuehrung/${vorfuehrungId}/starten`,       // Ich hab den URL Pfad angepasst, da der andere nicht funktioniert hat
         null
       )
       .pipe(map(antwort => antwort.tatsaechlicherBeginn));
   }
+
+  // Filmvorführung unterbrechen
+  unterbrecheFilmvorfuehrung(vorfuehrungId: string): Observable<UnterbrechungDto>{
+    return this.http
+      .post<{
+        unterbrechungId: { uuid: string };
+        unterbrechungsbeginn: { zeitpunkt: string };
+      }>(
+        `/api/intern/filmvorfuehrung/${vorfuehrungId}/unterbrechen`,
+        null
+      )
+      .pipe(map(antwort => ({
+        unterbrechungId: antwort.unterbrechungId,
+        unterbrechungsbeginn: antwort.unterbrechungsbeginn,
+        unterbrechungsende: null
+      })));  }
 
   private aufbereiten(vorfuehrung: BackendFilmvorfuehrung): FilmvorfuehrungDto {
     return {
@@ -77,6 +96,7 @@ export class FilmvorfuehrungService {
       tatsaechlicherBeginn: vorfuehrung.tatsaechlicherBeginn?.zeitpunkt ?? null,
       geplantesEnde: vorfuehrung.geplantesEnde,
       saal: vorfuehrung.saal === 'KLEINER_SAAL' ? 'Kleiner Saal' : 'Großer Saal',
+      unterbrechungen: vorfuehrung.unterbrechungen,
       status: vorfuehrung.status,
       werbelaufzeitMinuten: vorfuehrung.werbelaufzeit.minuten,
     };

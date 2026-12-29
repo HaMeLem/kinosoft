@@ -50,6 +50,59 @@ export class FilmvorfuehrungKachel {
     return this.filmvorfuehrung?.status === 'LAUFEND';
   }
 
+  // Damit können wir im HTML und CSS prüfen, ob die Filmvorführung gerade unterbrochen ist
+  get unterbrochen(): boolean {
+    return this.filmvorfuehrung?.status === 'UNTERBROCHEN';
+  }
+
+  // Hier wird der Unterbrechungsbeginn ausgelesen
+  get unterbrechungsbeginn(): string | null {
+    const unterbrechungen = this.filmvorfuehrung?.unterbrechungen ?? {};
+
+    return Object.values(unterbrechungen)
+      .find(unterbrechung => unterbrechung.unterbrechungsende === null)
+      ?.unterbrechungsbeginn.zeitpunkt ?? null;
+  }
+  // berechnet die Position in der Filmkachel
+  get unterbrechungPositionPx(): number {
+    const beginn = this.kachelBeginn;
+    const unterbrechung = this.unterbrechungsbeginn;
+
+    if (!beginn || !unterbrechung) {
+      return 0;
+    }
+    return (new Date(unterbrechung).getTime() - beginn.getTime())
+      / 3_600_000 * this.stundenBlockBreitePx;
+  }
+  // der farbige Abschnitt wächst mit der Dauer der Unterbrechung
+  get unterbrechungBreitePx(): number {
+    const beginn = this.unterbrechungsbeginn;
+    if (!beginn || !this.aktuelleZeit) {
+      return 0;
+    }
+    const dauerMs = this.aktuelleZeit.getTime() - new Date(beginn).getTime();
+    return Math.max(0, dauerMs) / 3_600_000 * this.stundenBlockBreitePx;            // Math.max(0, dauerMs) -> verhindert eine negative Breite.
+  }
+
+  //Damit werden sowohl abgeschlossene als auch laufende Unterbrechungen berücksichtigt
+  get unterbrechungsdauerMs(): number {
+    if (!this.filmvorfuehrung || !this.aktuelleZeit) {
+      return 0;
+    }
+
+    const jetzt = this.aktuelleZeit.getTime();
+
+    return Object.values(this.filmvorfuehrung.unterbrechungen ?? {})
+      .reduce((summe, unterbrechung) => {                             // .reduce() addiert die Dauer aller Unterbrechungen in Millisekunden.
+        const beginn = new Date(unterbrechung.unterbrechungsbeginn.zeitpunkt).getTime();
+        const ende = unterbrechung.unterbrechungsende
+          ? new Date(unterbrechung.unterbrechungsende.zeitpunkt).getTime()
+          : jetzt;
+
+        return summe + Math.max(0, ende - beginn);
+      }, 0);
+  }
+
   /**
    * Berechnet verbleibende Zeit bis zu Filmvorführung Beginn in ms.
    * Negativer Wert bedeutet, Beginn ist überfällig.
@@ -135,6 +188,7 @@ export class FilmvorfuehrungKachel {
     return new Date(vorfuehrung.tatsaechlicherBeginn ?? vorfuehrung.geplanterBeginn);
   }
 
+  // Filmende wird berechnet aus: Tatsächlicher Beginn + Werbung + Filmlaufzeit + Unterbrechungsdauer
   get kachelEnde(): Date | null {
     const vorfuehrung = this.filmvorfuehrung;
     const beginn = this.kachelBeginn;
@@ -147,9 +201,13 @@ export class FilmvorfuehrungKachel {
     }
 
     // Nach dem Start wird das Ende aus tatsächlichem Beginn,
-    // Werbezeit und Filmlaufzeit berechnet.
+    // Werbezeit, Unterbrechungsdauer und Filmlaufzeit berechnet.
     const laufzeitMinuten = vorfuehrung.filmlaufzeit + vorfuehrung.werbelaufzeitMinuten;
-    return new Date(beginn.getTime() + laufzeitMinuten * 60_000);
+    return new Date(
+      beginn.getTime()
+      + laufzeitMinuten * 60_000
+      + this.unterbrechungsdauerMs
+    );
   }
 
   get breitePx(): number {

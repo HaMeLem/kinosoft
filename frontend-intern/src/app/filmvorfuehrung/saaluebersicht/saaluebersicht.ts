@@ -60,8 +60,10 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
   readonly ladefehler = signal<string | null>(null);
   readonly ruecksprungAnzeigen = signal(false);
   readonly vorfuehrungZumStarten = signal<FilmvorfuehrungDto | null>(null);
+  readonly vorfuehrungZumUnterbrechen = signal<FilmvorfuehrungDto | null>(null);        // speichert, welche Filmvorführung unterbrochen werden soll
   // IDs verhindern parallele Startaufrufe derselben Vorführung.
   readonly startendeVorfuehrungen = signal<ReadonlySet<string>>(new Set());
+
 
   // Liefert alle Vorführungen für den angegebenen Saal.
   vorfuehrungenFuerSaal(saalName: string): FilmvorfuehrungDto[] {
@@ -153,6 +155,63 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
         },
       });
   }
+
+  // Unterbrechung
+  // prüft, ob aktuell ein Film laeuft, um eine mögliche Unterbrechung anzuzeigen
+  laufendeVorfuehrungFuerSaal(saalName: string): FilmvorfuehrungDto | null {
+    return this.vorfuehrungenFuerSaal(saalName)
+      .find(vorfuehrung => vorfuehrung.status === 'LAUFEND') ?? null;
+  }
+
+  //Sucht die laufende Filmvorführung im jeweiligen Saal. Falls keine gefunden wird, wird die Methode beendet.
+  pauseButtonGeklickt(saalName: string): void {
+    const laufendeVorfuehrung = this.laufendeVorfuehrungFuerSaal(saalName);
+    if (!laufendeVorfuehrung) {
+      return;
+    }
+    this.vorfuehrungZumUnterbrechen.set(laufendeVorfuehrung);
+  }
+
+  // - Backend-Request wird ausgelöst. - Erfolgreiche Antwort wird abgewartet. - Status wird auf UNTERBROCHEN gesetzt.
+  // - Unterbrechung wird gespeichert. - Pop-up wird geschlossen.
+  vorfuehrungJetztUnterbrechen(): void {
+    const laufendeVorfuehrung = this.vorfuehrungZumUnterbrechen();
+
+    if (!laufendeVorfuehrung) {
+      return;
+    }
+    this.filmvorfuehrungApi
+      .unterbrecheFilmvorfuehrung(laufendeVorfuehrung.filmvorfuehrungId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        // Nach erfolgreicher Backend-Antwort wird die betroffene Vorführung aktualisiert,
+        // ihr Status geändert und die neue Unterbrechung gespeichert
+        next: unterbrechung => {
+          this.filmvorfuehrungen.update(vorfuehrungen =>
+            vorfuehrungen.map(vorfuehrung =>
+              vorfuehrung.filmvorfuehrungId === laufendeVorfuehrung.filmvorfuehrungId
+                ? {
+                  ...vorfuehrung,
+                  status: 'UNTERBROCHEN',
+                  unterbrechungen: {
+                    ...vorfuehrung.unterbrechungen,
+                    [unterbrechung.unterbrechungId.uuid]: unterbrechung
+                  }
+                }
+                : vorfuehrung
+            )
+          );
+
+          this.vorfuehrungZumUnterbrechen.set(null);
+        }
+      });
+  }
+
+  // das Pop-up kann ohne Backend-Request geschlossen werden
+  unterbrechungAbbrechen(): void {
+    this.vorfuehrungZumUnterbrechen.set(null);
+  }
+
 
   // Beim Initialisieren wird der relevante Betriebstag ermittelt:
   // gegebenenfalls zählt der noch laufende Vortag.

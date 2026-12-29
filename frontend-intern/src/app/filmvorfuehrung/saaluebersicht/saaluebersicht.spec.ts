@@ -18,7 +18,7 @@ describe('Saaluebersicht', () => {
   beforeEach(async () => {
     filmvorfuehrungService = jasmine.createSpyObj<FilmvorfuehrungService>(
       'FilmvorfuehrungService',
-      ['holeBetriebstag', 'starteFilmvorfuehrung']
+      ['holeBetriebstag', 'starteFilmvorfuehrung', 'unterbrecheFilmvorfuehrung']
     );
     filmvorfuehrungService.holeBetriebstag.and.returnValue(of({
       oeffnet: '2026-11-18T08:00:00',
@@ -68,6 +68,7 @@ describe('Saaluebersicht', () => {
       saal: 'Kleiner Saal',
       status: 'GEPLANT',
       werbelaufzeitMinuten: 15,
+      unterbrechungen: {},
     };
     const tatsaechlicherBeginn = '2026-11-18T14:35:00';
     component.filmvorfuehrungen.set([vorfuehrung]);
@@ -110,6 +111,7 @@ describe('Saaluebersicht', () => {
       saal: 'Kleiner Saal',
       status: 'GEPLANT',
       werbelaufzeitMinuten: 15,
+      unterbrechungen: {},
     };
     const playButton: HTMLButtonElement =
       fixture.nativeElement.querySelector('.saal-starten');
@@ -140,6 +142,7 @@ describe('Saaluebersicht', () => {
       saal: 'Kleiner Saal',
       status: 'GEPLANT',
       werbelaufzeitMinuten: 15,
+      unterbrechungen: {},
     };
     component.filmvorfuehrungen.set([vorfuehrung]);
 
@@ -167,6 +170,7 @@ describe('Saaluebersicht', () => {
       saal: 'Kleiner Saal',
       status: 'GEPLANT',
       werbelaufzeitMinuten: 15,
+      unterbrechungen: {},
     };
     // Die Testantwort bleibt offen, bis der Test den Request ausdrücklich abschließt.
     const startAntwort = new Subject<string>();
@@ -278,5 +282,35 @@ describe('Saaluebersicht', () => {
     expect(
       fixture.nativeElement.querySelector('.zur-aktuellen-zeit')
     ).toBeNull();
+  });
+
+  // - Der Pause-Button lässt sich anklicken.
+  // - Das Pop-up erscheint mit dem richtigen Filmtitel.
+  // - Vor der Bestätigung wird noch kein Backend-Request ausgelöst.
+  it('öffnet beim Klick auf Pause das Bestätigungsfenster', () => {
+    const vorfuehrung: FilmvorfuehrungDto = {
+      filmvorfuehrungId: 'filmvorfuehrung-1',
+      filmtitel: 'Testfilm',
+      filmlaufzeit: 100,
+      geplanterBeginn: '2026-11-18T14:00:00',
+      geplantesEnde: '2026-11-18T16:00:00',
+      tatsaechlicherBeginn: '2026-11-18T14:00:00',
+      saal: 'Kleiner Saal',
+      status: 'LAUFEND',
+      werbelaufzeitMinuten: 15,
+      unterbrechungen: {},
+    };
+
+    component.filmvorfuehrungen.set([vorfuehrung]);
+    fixture.detectChanges();
+
+    fixture.nativeElement.querySelector('.saal-pausieren').click();
+    fixture.detectChanges();
+
+    expect(component.vorfuehrungZumUnterbrechen()).toEqual(vorfuehrung);
+    expect(fixture.nativeElement.querySelector('.start-modal-film').textContent)
+      .toContain('Testfilm');
+    expect(filmvorfuehrungService.unterbrecheFilmvorfuehrung)
+      .not.toHaveBeenCalled();
   });
 });

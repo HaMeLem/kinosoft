@@ -81,6 +81,19 @@
   color: #4b5563;
 }
 
+.unterbrechungsblock {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f3c0a5;
+  color: #843d2c;
+  overflow: hidden;
+}
+
 .kachel-inhalt {
   position: relative;
   z-index: 2;

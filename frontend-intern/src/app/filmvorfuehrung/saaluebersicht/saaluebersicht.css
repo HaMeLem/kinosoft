@@ -88,7 +88,8 @@
   overflow-wrap: anywhere;
 }
 
-.saal-starten {
+.saal-starten,
+.saal-pausieren {
   display: inline-flex;
   flex: 0 0 2.5rem;
   align-items: center;
@@ -101,6 +102,17 @@
   background-color: #16a34a;
   cursor: pointer;
   transition: background-color 0.2s, transform 0.2s;
+}
+
+.saal-pausieren {
+  background-color: #f37b47;
+  color: white;
+  font-size: 1.25rem;
+}
+
+.saal-pausieren:hover {
+  background-color: #c2410c;
+  transform: scale(1.05);
 }
 
 .saal-starten span {

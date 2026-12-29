@@ -58,7 +58,42 @@ describe('FilmvorfuehrungService', () => {
         saal: 'Kleiner Saal',
         status: 'GEPLANT',
         werbelaufzeitMinuten: 15,
+        unterbrechungen: {},
       },
     ]);
+  });
+
+  // Unterbrechungs Test
+  // - Richtiger URL-Pfad
+  // - POST-Request ohne Request-Body
+  // - Korrekte Verarbeitung der simulierten Backend-Antwort
+  // - Unterbrechungsende wird auf null gesetzt
+  it('unterbricht eine Filmvorführung und verarbeitet die Backend-Antwort', () => {
+    const vorfuehrungId = 'film-1';
+    const ergebnis = jasmine.createSpy('ergebnis');
+
+    service.unterbrecheFilmvorfuehrung(vorfuehrungId)
+      .subscribe(ergebnis);
+
+    const anfrage = httpMock.expectOne(
+      `/api/intern/filmvorfuehrung/${vorfuehrungId}/unterbrechen`
+    );
+
+    expect(anfrage.request.method).toBe('POST');
+    expect(anfrage.request.body).toBeNull();
+
+    // Backend-Antwort simulieren
+    anfrage.flush({
+      vorfuehrungId: { uuid: vorfuehrungId },
+      unterbrechungId: { uuid: 'pause-1' },
+      unterbrechungsbeginn: { zeitpunkt: '2026-12-09T18:30:00' }
+    }, { status: 201, statusText: 'Created' });
+
+    // Verarbeitung der Antwort prüfen
+    expect(ergebnis).toHaveBeenCalledOnceWith({
+      unterbrechungId: { uuid: 'pause-1' },
+      unterbrechungsbeginn: { zeitpunkt: '2026-12-09T18:30:00' },
+      unterbrechungsende: null
+    });
   });
 });

@@ -23,6 +23,7 @@ describe('FilmvorfuehrungKachel', () => {
       saal: 'Kleiner Saal',
       status: 'GEPLANT',
       werbelaufzeitMinuten: 15,
+      unterbrechungen: {},
     };
   }
 
@@ -123,4 +124,114 @@ it('setzt Beginn und Ende nach dem Start auf tatsächlichen Beginn und berechnet
   expect(component.breitePx).toBe(2 * 160);
   expect(zeitText).toContain('13:15–15:15');
 });
+
+  // Tests für die Unterbrechung
+  // 1. prüft, ob der Getter unterbrochen bei entsprechendem Status true zurückgibt
+  it('erkennt eine unterbrochene Filmvorführung', () => {
+    component.filmvorfuehrung = {
+      ...filmErstellen(0),
+      status: 'UNTERBROCHEN'
+    };
+
+    expect(component.unterbrochen).toBe(true);
+  });
+
+  // 2. Gibt der Getter bei einer laufenden Vorführung korrekt false zurückgibt.
+  it('erkennt eine laufende Filmvorführung als nicht unterbrochen', () => {
+    component.filmvorfuehrung = {
+      ...filmErstellen(0),
+      status: 'LAUFEND'
+    };
+
+    expect(component.unterbrochen).toBe(false);
+  });
+
+  // 3. Simulieren einer Unterbrechung, die vor fünf Minuten begonnen hat und noch läuft.
+  it('berechnet die Dauer einer laufenden Unterbrechung', () => {
+    component.aktuelleZeit = JETZT;
+    component.filmvorfuehrung = {
+      ...filmErstellen(-600),
+      status: 'UNTERBROCHEN',
+      unterbrechungen: {
+        'pause-1': {
+          unterbrechungId: { uuid: 'pause-1' },
+          unterbrechungsbeginn: {
+            zeitpunkt: new Date(JETZT.getTime() - 5 * 60_000).toISOString()
+          },
+          unterbrechungsende: null
+        }
+      }
+    };
+
+    expect(component.unterbrechungsdauerMs).toBe(300_000);
+  });
+
+  // 4. Verschiebung des Filmendes testen
+  it('verschiebt das Filmende um die Unterbrechungsdauer', () => {
+    const beginn = new Date(JETZT.getTime() - 10 * 60_000);
+
+    component.aktuelleZeit = JETZT;
+    component.filmvorfuehrung = {
+      ...filmErstellen(-600, beginn.toISOString()),
+      status: 'UNTERBROCHEN',
+      unterbrechungen: {
+        'pause-1': {
+          unterbrechungId: { uuid: 'pause-1' },
+          unterbrechungsbeginn: {
+            zeitpunkt: new Date(JETZT.getTime() - 5 * 60_000).toISOString()
+          },
+          unterbrechungsende: null
+        }
+      }
+    };
+
+    const erwartetesEnde = new Date(2026, 10, 23, 13, 55);
+
+    expect(component.kachelEnde?.getTime()).toBe(erwartetesEnde.getTime());
+  });
+
+  // Position und Breite des Unterbrechungsblocks testen
+  it('berechnet Position und Breite des Unterbrechungsblocks korrekt', () => {
+    const beginn = new Date(JETZT.getTime() - 30 * 60_000);
+
+    component.aktuelleZeit = JETZT;
+    component.filmvorfuehrung = {
+      ...filmErstellen(-1800, beginn.toISOString()),
+      status: 'UNTERBROCHEN',
+      unterbrechungen: {
+        'pause-1': {
+          unterbrechungId: { uuid: 'pause-1' },
+          unterbrechungsbeginn: {
+            zeitpunkt: new Date(JETZT.getTime() - 15 * 60_000).toISOString()
+          },
+          unterbrechungsende: null
+        }
+      }
+    };
+
+    expect(component.unterbrechungPositionPx).toBe(40);
+    expect(component.unterbrechungBreitePx).toBe(40);
+    // Sichtbarkeit des Unterbrechungsblocks testen
+    fixture.detectChanges();
+
+    const unterbrechungsblock =
+      fixture.nativeElement.querySelector('.unterbrechungsblock');
+
+    expect(unterbrechungsblock).not.toBeNull();
+  });
+
+  // Keine Anzeige bei laufender Vorstellung
+  it('zeigt keinen Unterbrechungsblock bei laufender Vorführung', () => {
+    component.aktuelleZeit = JETZT;
+    component.filmvorfuehrung = {
+      ...filmErstellen(0, JETZT.toISOString()),
+      status: 'LAUFEND'
+    };
+
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.unterbrechungsblock'))
+      .toBeNull();
+  });
+
 });

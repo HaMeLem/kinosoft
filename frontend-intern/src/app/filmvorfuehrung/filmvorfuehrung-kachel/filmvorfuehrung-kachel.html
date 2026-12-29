@@ -8,6 +8,16 @@
     aria-label="Werbung"
     >W</div>
   }
+@if (unterbrochen && unterbrechungsbeginn) {
+<div
+  class="unterbrechungsblock"
+  [style.left.px]="unterbrechungPositionPx"
+  [style.width.px]="unterbrechungBreitePx"
+  aria-label="Unterbrechung"
+>
+  ⏸
+</div>
+}
 
   <div
     class="kachel-inhalt"
