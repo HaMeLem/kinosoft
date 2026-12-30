@@ -55,6 +55,8 @@ export class FilmvorfuehrungKachel {
     return this.filmvorfuehrung?.status === 'UNTERBROCHEN';
   }
 
+  /*
+
   // Hier wird der Unterbrechungsbeginn ausgelesen
   get unterbrechungsbeginn(): string | null {
     const unterbrechungen = this.filmvorfuehrung?.unterbrechungen ?? {};
@@ -83,6 +85,40 @@ export class FilmvorfuehrungKachel {
     const dauerMs = this.aktuelleZeit.getTime() - new Date(beginn).getTime();
     return Math.max(0, dauerMs) / 3_600_000 * this.stundenBlockBreitePx;            // Math.max(0, dauerMs) -> verhindert eine negative Breite.
   }
+    */
+//ersetzt die bisherigen Getter für Unterbrechungsbeginn, Position und Breite, um nun alle Unterbrechungen (auch abgeschlossene) zu berücksichtigen und in Kachel darzustellen
+  get unterbrechungsbloecke(): {
+  id: string;
+  positionPx: number;
+  breitePx: number;
+}[] {
+  const vorfuehrung = this.filmvorfuehrung;
+  const kachelBeginn = this.kachelBeginn;
+  const jetzt = this.aktuelleZeit?.getTime();
+
+  if (!vorfuehrung || !kachelBeginn || jetzt === undefined) {
+    return [];
+  }
+
+  return Object.values(vorfuehrung.unterbrechungen ?? {})
+    .map(unterbrechung => {
+      const beginn = new Date(
+        unterbrechung.unterbrechungsbeginn.zeitpunkt
+      ).getTime();
+
+      const ende = unterbrechung.unterbrechungsende
+        ? new Date(unterbrechung.unterbrechungsende.zeitpunkt).getTime()
+        : jetzt;
+
+      return {
+        id: unterbrechung.unterbrechungId.uuid,
+        positionPx:
+          (beginn - kachelBeginn.getTime()) / 3_600_000 * this.stundenBlockBreitePx,
+        breitePx:
+          Math.max(0, ende - beginn) / 3_600_000 * this.stundenBlockBreitePx,
+      };
+    });
+}
 
   //Damit werden sowohl abgeschlossene als auch laufende Unterbrechungen berücksichtigt
   get unterbrechungsdauerMs(): number {

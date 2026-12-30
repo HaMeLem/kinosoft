@@ -8,6 +8,7 @@
     aria-label="Werbung"
     >W</div>
   }
+  <!--
 @if (unterbrochen && unterbrechungsbeginn) {
 <div
   class="unterbrechungsblock"
@@ -17,6 +18,17 @@
 >
   ⏸
 </div>
+}
+-->
+@for (block of unterbrechungsbloecke; track block.id) {
+  <div
+    class="unterbrechungsblock"
+    [style.left.px]="block.positionPx"
+    [style.width.px]="block.breitePx"
+    aria-label="Unterbrechung"
+  >
+    
+  </div>
 }
 
   <div

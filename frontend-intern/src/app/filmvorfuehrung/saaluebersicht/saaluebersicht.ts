@@ -181,11 +181,13 @@ fortsetzenButtonGeklickt(saalName: string): void {
   this.ladefehler.set(null);
   this.vorfuehrungZumFortsetzen.set(vorfuehrung);
 }
-
+//Dialogfenster schließen
 fortsetzenAbbrechen(): void {
   this.vorfuehrungZumFortsetzen.set(null);
 }
 
+//Auslöser durch Klick auf "Jetzt fortsetzen" im Dialogfenster
+//BE Request wird ausgelöst, Anwort abgewartet, Status auf LAUFEND gesetzt, Unterbrechung wird gespeichert und Pop-up geschlossen
 //sucht vor dem Request die offene Unterbrechung, wartet auf die BE Antwort und übernimmt deren Zeitpunkt
 vorfuehrungJetztFortsetzen(): void {
   const vorfuehrung = this.vorfuehrungZumFortsetzen();
@@ -248,6 +250,7 @@ vorfuehrungJetztFortsetzen(): void {
         this.ladefehler.set(null);
         this.vorfuehrungZumFortsetzen.set(null);
       },
+      // bei Fehler wird Fehlermeldung gesetzt, wird im Dialogfenster angezeigt, Dialogfenster bleibt offen und kann durch "Abbrechen" geschlossen werden
       error: () => {
         this.ladefehler.set('Filmvorführung konnte nicht fortgesetzt werden.');
       },
