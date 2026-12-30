@@ -1,14 +1,14 @@
 import { Component, signal } from '@angular/core';
-import { Header } from '../shared/header/header';
-import { LogoutDialog } from '../shared/logout-dialog/logout-dialog';
+import { Header } from '../../shared/header/header';
+import { LogoutDialog } from '../../shared/logout-dialog/logout-dialog';
 
 @Component({
   selector: 'app-wochenplanung',
   imports: [Header, LogoutDialog],
-  templateUrl: './wochenplanung.html',
-  styleUrl: './wochenplanung.css',
+  templateUrl: './wochenplangrid.html',
+  styleUrl: './wochenplangrid.css',
 })
-export class Wochenplanung {
+export class Wochenplangrid {
   readonly menueOffen = signal(false);
   readonly abmeldungOffen = signal(false);
 

@@ -6,7 +6,7 @@ import { Saaluebersicht } from './filmvorfuehrung/saaluebersicht/saaluebersicht'
 import { berechtigungsGuard } from './auth/berechtigungs-guard';
 import { Startseite } from './startseite/startseite';
 import { ZugriffVerweigert } from './shared/zugriff-verweigert/zugriff-verweigert';
-import { Wochenplanung } from './wochenplanung/wochenplanung';
+import { Wochenplangrid } from './wochenplanung/wochenplangrid/wochenplangrid';
 
 export const routes: Routes = [
   { path: '', component: Login },
@@ -18,7 +18,7 @@ export const routes: Routes = [
   { path: 'saaluebersicht', component: Saaluebersicht, canActivate: [berechtigungsGuard], data: { berechtigung: 'FILMVORFUEHRUNG' } },
   {
     path: 'wochenplanung',
-    component: Wochenplanung,
+    component: Wochenplangrid,
     canActivate: [berechtigungsGuard],
     data: { berechtigung: 'WOCHENPLANUNG' },
   },
