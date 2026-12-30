@@ -78,7 +78,10 @@ describe('Auth', () => {
       authorities: ['EINLASSKONTROLLE', 'FILMVORFUEHRUNG', 'WOCHENPLANUNG'],
     });
 
-    expect(auth.berechtigteBereiche().length).toBe(2);
+    const bereiche = auth.berechtigteBereiche();
+
+    expect(bereiche.length).toBe(3);
+    expect(bereiche.map((bereich) => bereich.route)).toContain('/wochenplanung');
     expect(auth.startziel()).toBe('/startseite');
   });
 
