@@ -209,8 +209,9 @@ it('setzt Beginn und Ende nach dem Start auf tatsächlichen Beginn und berechnet
       }
     };
 
-    expect(component.unterbrechungPositionPx).toBe(40);
-    expect(component.unterbrechungBreitePx).toBe(40);
+    //expect(component.unterbrechungPositionPx).toBe(40);
+    expect(component.unterbrechungsbloecke[0].positionPx).toBe(40)
+    expect(component.breitePx).toBe(40);
     // Sichtbarkeit des Unterbrechungsblocks testen
     fixture.detectChanges();
 
@@ -233,5 +234,65 @@ it('setzt Beginn und Ende nach dem Start auf tatsächlichen Beginn und berechnet
     expect(fixture.nativeElement.querySelector('.unterbrechungsblock'))
       .toBeNull();
   });
+
+  it('zeigt eine abgeschlossene Unterbrechung auch nach dem Fortsetzen an', () => {
+  const filmBeginn = new Date(JETZT.getTime() - 30 * 60_000);
+  const pauseBeginn = new Date(JETZT.getTime() - 15 * 60_000);
+  const pauseEnde = new Date(JETZT.getTime() - 10 * 60_000);
+
+  component.aktuelleZeit = JETZT;
+  component.filmvorfuehrung = {
+    ...filmErstellen(-1800, filmBeginn.toISOString()),
+    status: 'LAUFEND',
+    unterbrechungen: {
+      'pause-1': {
+        unterbrechungId: { uuid: 'pause-1' },
+        unterbrechungsbeginn: { zeitpunkt: pauseBeginn.toISOString() },
+        unterbrechungsende: { zeitpunkt: pauseEnde.toISOString() },
+      },
+    },
+  };
+
+  fixture.detectChanges();
+
+  expect(component.unterbrechungsbloecke.length).toBe(1);
+  expect(component.unterbrechungsbloecke[0].positionPx).toBeCloseTo(40);
+  expect(component.unterbrechungsbloecke[0].breitePx).toBeCloseTo(5 / 60 * 160);
+  expect(fixture.nativeElement.querySelector('.unterbrechungsblock')).not.toBeNull();
+});
+
+  // prüft, dass nach zwei Minuten sowohl der Pausenblock als auch die Filmkachel länger sind und sich das Filmende verschiebt
+  it('verlängert eine laufende Unterbrechung und die Kachel mit der Zeit', () => {
+  const filmBeginn = new Date(JETZT.getTime() - 10 * 60_000);
+  const pauseBeginn = new Date(JETZT.getTime() - 5 * 60_000);
+
+  component.aktuelleZeit = JETZT;
+  component.filmvorfuehrung = {
+    ...filmErstellen(-10 * 60, filmBeginn.toISOString()),
+    status: 'UNTERBROCHEN',
+    unterbrechungen: {
+      'pause-1': {
+        unterbrechungId: { uuid: 'pause-1' },
+        unterbrechungsbeginn: { zeitpunkt: pauseBeginn.toISOString() },
+        unterbrechungsende: null,
+      },
+    },
+  };
+
+  const pauseBreiteVorher = component.unterbrechungsbloecke[0].breitePx;
+  const kachelBreiteVorher = component.breitePx;
+  const filmEndeVorher = component.kachelEnde!.getTime();
+
+  component.aktuelleZeit = new Date(JETZT.getTime() + 2 * 60_000);
+
+  const erwarteteZusaetzlicheBreite = (2 / 60) * 160;
+ 
+  expect(component.unterbrechungsbloecke[0].breitePx - pauseBreiteVorher)
+    .toBeCloseTo(erwarteteZusaetzlicheBreite);
+  expect(component.breitePx - kachelBreiteVorher)
+    .toBeCloseTo(erwarteteZusaetzlicheBreite);
+  expect(component.kachelEnde!.getTime() - filmEndeVorher)
+    .toBe(2 * 60_000);
+});
 
 });

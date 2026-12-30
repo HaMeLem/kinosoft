@@ -39,7 +39,7 @@ describe('FilmvorfuehrungService', () => {
           geplantesEnde: '2026-12-09T20:00:00',
           saal: 'KLEINER_SAAL',
           status: 'GEPLANT',
-          werbelaufzeit: {minuten: 15},
+          werbelaufzeit: { minuten: 15 },
           filmtitel: { titel: 'Backend-Film' },
           filmlaufzeit: { minuten: 120 },
           unterbrechungen: {},
@@ -96,4 +96,32 @@ describe('FilmvorfuehrungService', () => {
       unterbrechungsende: null
     });
   });
-});
+
+  //prüft also den Frontend-Service-Vertrag: URL, HTTP-Methode, Request-Body und Weitergabe der Antwort
+  it('setzt eine Filmvorführung fort und gibt die Backend-Antwort zurück', () => {
+    const vorfuehrungId = 'film-1';
+    const unterbrechungId = 'pause-1';
+    //merkt sich, ob und mit welchem Wert die Antwort beim Subscriber ankommt
+    const ergebnis = jasmine.createSpy('ergebnis');
+
+    service
+      .setzeFilmvorfuehrungFort(vorfuehrungId, unterbrechungId)
+      .subscribe(ergebnis);
+
+    const anfrage = httpMock.expectOne(
+      `/api/intern/filmvorfuehrung/${vorfuehrungId}/${unterbrechungId}/fortsetzen`
+    );
+
+    expect(anfrage.request.method).toBe('POST');
+    expect(anfrage.request.body).toBeNull();
+    //simulierte BE-Antwort mit UnterbrechungId und Unterbrechungsende
+    const antwort = {
+      unterbrechungId: { uuid: unterbrechungId },
+      unterbrechungsende: { zeitpunkt: '2026-12-30T18:45:00' },
+    };
+    //liefert simulierte Antwort zurück an Service, der sie an Subscriber weitergibt
+    anfrage.flush(antwort, { status: 201, statusText: 'Created' });
+    // prüft, ob die simulierte Antwort genau einmal beim Subscriber angekommen ist
+    expect(ergebnis).toHaveBeenCalledOnceWith(antwort);
+  });
+}); // describe -Block

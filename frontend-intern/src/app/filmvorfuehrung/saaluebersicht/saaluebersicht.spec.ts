@@ -18,7 +18,8 @@ describe('Saaluebersicht', () => {
   beforeEach(async () => {
     filmvorfuehrungService = jasmine.createSpyObj<FilmvorfuehrungService>(
       'FilmvorfuehrungService',
-      ['holeBetriebstag', 'starteFilmvorfuehrung', 'unterbrecheFilmvorfuehrung']
+      ['holeBetriebstag', 'starteFilmvorfuehrung', 'unterbrecheFilmvorfuehrung',
+  'setzeFilmvorfuehrungFort',]
     );
     filmvorfuehrungService.holeBetriebstag.and.returnValue(of({
       oeffnet: '2026-11-18T08:00:00',
@@ -312,5 +313,119 @@ describe('Saaluebersicht', () => {
       .toContain('Testfilm');
     expect(filmvorfuehrungService.unterbrecheFilmvorfuehrung)
       .not.toHaveBeenCalled();
+  });
+  
+//kein Request vor Bestätigung, keine lokale Fortsetzung vor erfolgreicher Antwort, korrekte Aktualisierung nach Erfolg
+  it('setzt die Vorführung erst nach erfolgreicher Bestätigung fort', () => {
+    const vorfuehrung: FilmvorfuehrungDto = {
+     filmvorfuehrungId: 'film-1',
+     filmtitel: 'Testfilm',
+     filmlaufzeit: 100,
+     geplanterBeginn: '2026-11-18T14:00:00',
+     geplantesEnde: '2026-11-18T16:00:00',
+     tatsaechlicherBeginn: '2026-11-18T14:00:00',
+     saal: 'Kleiner Saal',
+     status: 'UNTERBROCHEN',
+     werbelaufzeitMinuten: 15,
+     unterbrechungen: {
+      'pause-1': {
+        unterbrechungId: { uuid: 'pause-1' },
+        unterbrechungsbeginn: { zeitpunkt: '2026-11-18T14:30:00' },
+        unterbrechungsende: null,
+      },
+    },
+    };
+
+    const antwort = new Subject<{
+      unterbrechungId: { uuid: string };
+      unterbrechungsende: { zeitpunkt: string };
+    }>();
+
+    filmvorfuehrungService.setzeFilmvorfuehrungFort.and.returnValue(antwort);
+    component.filmvorfuehrungen.set([vorfuehrung]);
+    fixture.detectChanges();
+
+    // Play öffnet den Dialog, führt den Request aber noch nicht aus.
+    fixture.nativeElement.querySelector('.saal-starten').click();
+    fixture.detectChanges();
+
+    expect(filmvorfuehrungService.setzeFilmvorfuehrungFort).not.toHaveBeenCalled();
+
+    // Bestätigung löst den Request aus.
+    fixture.nativeElement.querySelector('.start-bestaetigen').click();
+
+    expect(filmvorfuehrungService.setzeFilmvorfuehrungFort)
+      .toHaveBeenCalledOnceWith('film-1', 'pause-1');
+    expect(component.filmvorfuehrungen()[0].status).toBe('UNTERBROCHEN');
+
+    const ende = { zeitpunkt: '2026-11-18T14:45:00' };
+    antwort.next({
+     unterbrechungId: { uuid: 'pause-1' },
+     unterbrechungsende: ende,
+    });
+     antwort.complete();
+     fixture.detectChanges();
+
+    expect(component.filmvorfuehrungen()[0].status).toBe('LAUFEND');
+    expect(component.filmvorfuehrungen()[0].unterbrechungen['pause-1'].unterbrechungsende)
+     .toEqual(ende);
+    expect(component.vorfuehrungZumFortsetzen()).toBeNull();
+  });
+
+ //prüft, dass Fehler angezeigt wird, die Vorführung und ihre offene Pause unverändert bleiben, der Dialog offen bleibt und finalize() die Request-Sperre aufhebt.
+  it('lässt die Vorführung bei einem Fortsetzen-Fehler unterbrochen und gibt die Sperre frei', () => {
+    const vorfuehrung: FilmvorfuehrungDto = {
+     filmvorfuehrungId: 'film-fehler',
+     filmtitel: 'Testfilm',
+     filmlaufzeit: 100,
+     geplanterBeginn: '2026-11-18T14:00:00',
+     geplantesEnde: '2026-11-18T16:00:00',
+     tatsaechlicherBeginn: '2026-11-18T14:00:00',
+     saal: 'Kleiner Saal',
+     status: 'UNTERBROCHEN',
+     werbelaufzeitMinuten: 15,
+     unterbrechungen: {
+      'pause-1': {
+        unterbrechungId: { uuid: 'pause-1' },
+        unterbrechungsbeginn: { zeitpunkt: '2026-11-18T14:30:00' },
+        unterbrechungsende: null,
+      },
+    },
+   };
+
+    const antwort = new Subject<{
+     unterbrechungId: { uuid: string };
+     unterbrechungsende: { zeitpunkt: string };
+    }>();
+
+   filmvorfuehrungService.setzeFilmvorfuehrungFort.and.returnValue(antwort);
+   component.filmvorfuehrungen.set([vorfuehrung]);
+   fixture.detectChanges();
+
+   // Play öffnet den Dialog.
+   fixture.nativeElement.querySelector('.saal-starten').click();
+   fixture.detectChanges();
+
+   // Bestätigung startet den Request.
+   fixture.nativeElement.querySelector('.start-bestaetigen').click();
+
+   expect(component.fortsetzendeVorfuehrungen().has('film-fehler')).toBeTrue();
+
+   // Simuliert eine fehlgeschlagene Backend-Antwort.
+   antwort.error(new Error('Backend nicht erreichbar'));
+   fixture.detectChanges();
+
+   expect(component.filmvorfuehrungen()[0].status).toBe('UNTERBROCHEN');
+   expect(component.filmvorfuehrungen()[0].unterbrechungen['pause-1'].unterbrechungsende)
+    .toBeNull();
+
+   expect(component.vorfuehrungZumFortsetzen()).toEqual(vorfuehrung);
+   expect(fixture.nativeElement.querySelector('.start-modal')).not.toBeNull();
+   expect(fixture.nativeElement.querySelector('.ladefehler').textContent)
+    .toContain('Filmvorführung konnte nicht fortgesetzt werden.');
+
+   // finalize() hat die Sperre aufgehoben, ein erneuter Versuch ist möglich.
+   expect(component.fortsetzendeVorfuehrungen().has('film-fehler')).toBeFalse();
+   expect(fixture.nativeElement.querySelector('.start-bestaetigen').disabled).toBeFalse();
   });
 });
