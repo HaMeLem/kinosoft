@@ -160,9 +160,10 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
 
   // Unterbrechung
   // prüft, ob aktuell ein Film laeuft, um eine mögliche Unterbrechung anzuzeigen
+  //prüft, ob Vorfuehrung noch nicht beendet wurde (Pause Button soll dann nicht mehr angezeigt werden)
   laufendeVorfuehrungFuerSaal(saalName: string): FilmvorfuehrungDto | null {
     return this.vorfuehrungenFuerSaal(saalName)
-      .find(vorfuehrung => vorfuehrung.status === 'LAUFEND') ?? null;
+      .find(vorfuehrung => vorfuehrung.status === 'LAUFEND'&& !this.istVorfuehrungBeendet(vorfuehrung)) ?? null;
   }
 
   // Vorfuehrung und offene Unterbrechung für den jeweiligen Saal ermitteln
@@ -306,6 +307,29 @@ vorfuehrungJetztFortsetzen(): void {
     this.vorfuehrungZumUnterbrechen.set(null);
   }
 
+  // Anzeige des Pause Buttons nur für laufende Filmvorfuehrungen und die ihr Vorfuerhungsende noch nicht erreicht haben
+  private istVorfuehrungBeendet(vorfuehrung: FilmvorfuehrungDto): boolean {
+  if (!vorfuehrung.tatsaechlicherBeginn) {
+    return false;
+  }
+
+    const jetzt = this.jetzt().getTime();
+    const pausenDauerMs = Object.values(vorfuehrung.unterbrechungen ?? {})
+      .reduce((summe, pause) => {
+        const beginn = new Date(pause.unterbrechungsbeginn.zeitpunkt).getTime();
+        const ende = pause.unterbrechungsende
+         ? new Date(pause.unterbrechungsende.zeitpunkt).getTime()
+         : jetzt;
+
+      return summe + Math.max(0, ende - beginn);
+    }, 0);
+
+    const ende = new Date(vorfuehrung.tatsaechlicherBeginn).getTime()
+     + (vorfuehrung.filmlaufzeit + vorfuehrung.werbelaufzeitMinuten) * 60_000
+     + pausenDauerMs;
+
+    return jetzt >= ende;
+  }
 
   // Beim Initialisieren wird der relevante Betriebstag ermittelt:
   // gegebenenfalls zählt der noch laufende Vortag.

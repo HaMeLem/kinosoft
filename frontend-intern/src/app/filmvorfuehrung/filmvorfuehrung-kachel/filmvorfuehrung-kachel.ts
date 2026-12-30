@@ -30,6 +30,7 @@ export class FilmvorfuehrungKachel {
     this.filmvorfuehrung = vorfuehrung;
   }
 
+  /*
   get statusAnzeige(): string {
     if (!this.filmvorfuehrung) {
       return '';
@@ -49,6 +50,49 @@ export class FilmvorfuehrungKachel {
   get laeuft(): boolean {
     return this.filmvorfuehrung?.status === 'LAUFEND';
   }
+*/
+
+// vergleicht die aktuelle Zeit mit kachelEnde, das die Kachel bereits aus tatsächlichem Beginn, Laufzeit, Werbung und Pausen berechnet
+  get zeitlichBeendet(): boolean {
+  if (
+    this.filmvorfuehrung?.status !== 'LAUFEND'
+    || !this.aktuelleZeit
+  ) {
+    return false;
+  }
+
+  const ende = this.kachelEnde;
+
+  return ende !== null
+    && this.aktuelleZeit.getTime() >= ende.getTime();
+}
+//zeigt Status "Beendet" an, nur im FE für Anzeige in der Kachel
+get statusAnzeige(): string {
+  if (!this.filmvorfuehrung) {
+    return '';
+  }
+
+  if (this.zeitlichBeendet) {
+    return 'Beendet';
+  }
+
+  const statusLabels: Record<string, string> = {
+    GEPLANT: 'Geplant',
+    UNTERBROCHEN: 'Unterbrochen',
+    LAUFEND: 'Läuft',
+    ABGEBROCHEN: 'Abgebrochen',
+    BEENDET: 'Beendet',
+  };
+
+  return statusLabels[this.filmvorfuehrung.status]
+    ?? this.filmvorfuehrung.status;
+}
+
+get laeuft(): boolean {
+  return this.filmvorfuehrung?.status === 'LAUFEND'
+    && !this.zeitlichBeendet;
+}
+
 
   // Damit können wir im HTML und CSS prüfen, ob die Filmvorführung gerade unterbrochen ist
   get unterbrochen(): boolean {
