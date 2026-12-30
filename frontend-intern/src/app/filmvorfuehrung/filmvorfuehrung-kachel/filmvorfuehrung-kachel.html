@@ -5,10 +5,23 @@
     <div
     class="werbeblock"
     [style.width.px]="werbungBreitePx"
+    aria-hidden="true"
+  ></div>
+
+  <div
+    class="werbebeschriftung"
+    [style.width.px]="werbungBreitePx"
     aria-label="Werbung"
-    >W</div>
+    role="img"
+  >
+    W
+  </div>
   }
   <!--
+
+  aria-label="Werbung"
+    >W</div>
+
 @if (unterbrochen && unterbrechungsbeginn) {
 <div
   class="unterbrechungsblock"
@@ -20,7 +33,7 @@
 </div>
 }
 -->
-<!-- Schleife über alle Unterbrechungen (auch abgeschlossene)-->
+<!-- Schleife über alle Unterbrechungsbloecke (auch abgeschlossene) -->
 @for (block of unterbrechungsbloecke; track block.id) {
   <div
     class="unterbrechungsblock"
