@@ -52,7 +52,19 @@
             >
               ⏸
             </button>
-            } @else {
+            } @else if (unterbrocheneVorfuehrungFuerSaal(saal.name)) { <!-- Unterbrochene Filmvorfuehrung, daher Play Button -->
+            <button
+             type="button"
+             class="saal-starten"
+             [attr.aria-label]="'Filmvorführung in ' + saal.name + ' fortsetzen'"
+             [disabled]="fortsetzendeVorfuehrungen().has(
+              unterbrocheneVorfuehrungFuerSaal(saal.name)?.filmvorfuehrungId ?? ''
+             )"
+             (click)="fortsetzenButtonGeklickt(saal.name)"
+            >
+              <span aria-hidden="true"></span>
+            </button>}
+            @else {
             <button
               type="button"
               class="saal-starten"
@@ -142,6 +154,38 @@
     </section>
   </div>
   }
+  <!-- Dialog zum Fortsetzen Filmvorfuerhung-->
+  @if (vorfuehrungZumFortsetzen(); as vorfuehrung) {
+  <div class="start-modal-hintergrund">
+    <section
+      class="start-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Fortsetzen der Filmvorführung bestätigen"
+    >
+      <p class="start-modal-film">{{ vorfuehrung.filmtitel }}</p>
+      <p class="start-modal-saal">{{ vorfuehrung.saal }}</p>
+
+      <div class="start-modal-aktionen">
+        <button
+          type="button"
+          class="start-bestaetigen"
+          [disabled]="fortsetzendeVorfuehrungen().has(vorfuehrung.filmvorfuehrungId)"
+          (click)="vorfuehrungJetztFortsetzen()"
+        >
+          Jetzt fortsetzen
+        </button>
+        <button
+          type="button"
+          class="start-abbrechen"
+          (click)="fortsetzenAbbrechen()"
+        >
+          Abbrechen
+        </button>
+      </div>
+    </section>
+  </div>
+}
 
   @if (ruecksprungAnzeigen()) {
     <div class="zeitnavigation">

@@ -87,6 +87,20 @@ export class FilmvorfuehrungService {
         unterbrechungsende: null
       })));  }
 
+  //Filmvorfuehrung fortsetzen
+  setzeFilmvorfuehrungFort(
+    vorfuehrungId: string,
+    unterbrechungId: string
+    ): Observable<{ unterbrechungId: { uuid: string }; unterbrechungsende: { zeitpunkt: string } }> {
+      return this.http.post<{
+        unterbrechungId: { uuid: string };
+        unterbrechungsende: { zeitpunkt: string };
+      }>(
+    `/api/intern/filmvorfuehrung/${vorfuehrungId}/${unterbrechungId}/fortsetzen`,
+      null
+      );
+  }
+
   private aufbereiten(vorfuehrung: BackendFilmvorfuehrung): FilmvorfuehrungDto {
     return {
       filmvorfuehrungId: vorfuehrung.id.uuid,

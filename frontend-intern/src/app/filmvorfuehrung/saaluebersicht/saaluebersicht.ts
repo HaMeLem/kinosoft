@@ -61,6 +61,8 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
   readonly ruecksprungAnzeigen = signal(false);
   readonly vorfuehrungZumStarten = signal<FilmvorfuehrungDto | null>(null);
   readonly vorfuehrungZumUnterbrechen = signal<FilmvorfuehrungDto | null>(null);        // speichert, welche Filmvorführung unterbrochen werden soll
+  readonly vorfuehrungZumFortsetzen = signal<FilmvorfuehrungDto | null>(null); //speichert für welche Filmvorfuerhung der Bestätigungsdialog offen ist
+  readonly fortsetzendeVorfuehrungen = signal<ReadonlySet<string>>(new Set()); // verhindert doppelte Requests derselben Filmvorfuerhung
   // IDs verhindern parallele Startaufrufe derselben Vorführung.
   readonly startendeVorfuehrungen = signal<ReadonlySet<string>>(new Set());
 
@@ -162,6 +164,95 @@ export class Saaluebersicht implements AfterViewInit, OnDestroy, OnInit {
     return this.vorfuehrungenFuerSaal(saalName)
       .find(vorfuehrung => vorfuehrung.status === 'LAUFEND') ?? null;
   }
+
+  // Vorfuehrung und offene Unterbrechung für den jeweiligen Saal ermitteln
+  unterbrocheneVorfuehrungFuerSaal(saalName: string): FilmvorfuehrungDto | null {
+  return this.vorfuehrungenFuerSaal(saalName)
+    .find(vorfuehrung => vorfuehrung.status === 'UNTERBROCHEN') ?? null;
+}
+
+fortsetzenButtonGeklickt(saalName: string): void {
+  const vorfuehrung = this.unterbrocheneVorfuehrungFuerSaal(saalName);
+
+  if (!vorfuehrung) {
+    return;
+  }
+
+  this.ladefehler.set(null);
+  this.vorfuehrungZumFortsetzen.set(vorfuehrung);
+}
+
+fortsetzenAbbrechen(): void {
+  this.vorfuehrungZumFortsetzen.set(null);
+}
+
+//sucht vor dem Request die offene Unterbrechung, wartet auf die BE Antwort und übernimmt deren Zeitpunkt
+vorfuehrungJetztFortsetzen(): void {
+  const vorfuehrung = this.vorfuehrungZumFortsetzen();
+
+  if (!vorfuehrung) {
+    return;
+  }
+
+  const unterbrechung = Object.values(vorfuehrung.unterbrechungen ?? {})
+    .find(eintrag => eintrag.unterbrechungsende === null);
+
+  if (!unterbrechung) {
+    this.ladefehler.set('Keine offene Unterbrechung für diese Vorführung gefunden.');
+    return;
+  }
+
+  const vorfuehrungId = vorfuehrung.filmvorfuehrungId;
+  const unterbrechungId = unterbrechung.unterbrechungId.uuid;
+
+  if (this.fortsetzendeVorfuehrungen().has(vorfuehrungId)) {
+    return;
+  }
+
+  this.fortsetzendeVorfuehrungen.update(ids => new Set(ids).add(vorfuehrungId));
+
+  this.filmvorfuehrungApi
+    .setzeFilmvorfuehrungFort(vorfuehrungId, unterbrechungId)
+    .pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => {
+        this.fortsetzendeVorfuehrungen.update(ids => {
+          const neueIds = new Set(ids);
+          neueIds.delete(vorfuehrungId);
+          return neueIds;
+        });
+      })
+    )
+    .subscribe({
+      next: antwort => {
+        this.filmvorfuehrungen.update(vorfuehrungen =>
+          vorfuehrungen.map(eintrag => {
+            if (eintrag.filmvorfuehrungId !== vorfuehrungId) {
+              return eintrag;
+            }
+
+            return {
+              ...eintrag,
+              status: 'LAUFEND',
+              unterbrechungen: {
+                ...eintrag.unterbrechungen,
+                [unterbrechungId]: {
+                  ...eintrag.unterbrechungen[unterbrechungId],
+                  unterbrechungsende: antwort.unterbrechungsende,
+                },
+              },
+            };
+          })
+        );
+
+        this.ladefehler.set(null);
+        this.vorfuehrungZumFortsetzen.set(null);
+      },
+      error: () => {
+        this.ladefehler.set('Filmvorführung konnte nicht fortgesetzt werden.');
+      },
+    });
+}
 
   //Sucht die laufende Filmvorführung im jeweiligen Saal. Falls keine gefunden wird, wird die Methode beendet.
   pauseButtonGeklickt(saalName: string): void {
