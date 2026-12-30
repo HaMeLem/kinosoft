@@ -39,9 +39,20 @@
     class="unterbrechungsblock"
     [style.left.px]="block.positionPx"
     [style.width.px]="block.breitePx"
-    aria-label="Unterbrechung"
+    [attr.aria-label]="
+      'Unterbrechung von '
+      + (block.beginn | date:'HH:mm')
+      + ' Uhr bis '
+      + (block.ende | date:'HH:mm')
+      + ' Uhr. Dauer: '
+      + unterbrechungsdauerAnzeigen(block.dauerMs)
+    "
   >
-    
+    <span class="unterbrechungs-tooltip">
+      <strong>Unterbrechung</strong>
+      {{ block.beginn | date:'HH:mm' }}–{{ block.ende | date:'HH:mm' }} Uhr
+      <span>Dauer: {{ unterbrechungsdauerAnzeigen(block.dauerMs) }}</span>
+    </span>
   </div>
 }
 

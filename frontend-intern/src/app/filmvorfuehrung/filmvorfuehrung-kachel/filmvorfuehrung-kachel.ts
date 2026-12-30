@@ -135,6 +135,10 @@ get laeuft(): boolean {
   id: string;
   positionPx: number;
   breitePx: number;
+  beginn: Date;
+  ende: Date;
+  dauerMs: number;
+  offen: boolean;
 }[] {
   const vorfuehrung = this.filmvorfuehrung;
   const kachelBeginn = this.kachelBeginn;
@@ -148,18 +152,33 @@ get laeuft(): boolean {
     .map(unterbrechung => {
       const beginn = new Date(
         unterbrechung.unterbrechungsbeginn.zeitpunkt
-      ).getTime();
-
+      );
+      
+      /*
       const ende = unterbrechung.unterbrechungsende
         ? new Date(unterbrechung.unterbrechungsende.zeitpunkt).getTime()
         : jetzt;
+*/
+      const ende = unterbrechung.unterbrechungsende
+        ? new Date(unterbrechung.unterbrechungsende.zeitpunkt)
+        : new Date(jetzt);
+
+      const beginnSekundenlos = new Date(beginn.getFullYear(), beginn.getMonth(),
+       beginn.getDate(), beginn.getHours(), beginn.getMinutes()).getTime();
+
+      const endeSekundenlos = new Date(ende.getFullYear(), ende.getMonth(),
+        ende.getDate(), ende.getHours(), ende.getMinutes()).getTime();
 
       return {
         id: unterbrechung.unterbrechungId.uuid,
+        beginn,
+        ende,
+        offen: unterbrechung.unterbrechungsende === null,
+        dauerMs: Math.max(0, endeSekundenlos - beginnSekundenlos),
         positionPx:
-          (beginn - kachelBeginn.getTime()) / 3_600_000 * this.stundenBlockBreitePx,
+          (beginnSekundenlos - kachelBeginn.getTime()) / 3_600_000 * this.stundenBlockBreitePx,
         breitePx:
-          Math.max(0, ende - beginn) / 3_600_000 * this.stundenBlockBreitePx,
+          Math.max(0, endeSekundenlos - beginnSekundenlos) / 3_600_000 * this.stundenBlockBreitePx,
       };
     });
 }
@@ -182,6 +201,23 @@ get laeuft(): boolean {
         return summe + Math.max(0, ende - beginn);
       }, 0);
   }
+//zur Anzeige der Unterbrechungsdauer (hover), wenn Unterbrechung läuft
+  unterbrechungsdauerAnzeigen(dauerMs: number): string {
+  const minuten = Math.floor(
+    Math.max(0, dauerMs) / 60_000
+  );
+
+  if (minuten < 60) {
+    return `${minuten} Min.`;
+  }
+
+  const stunden = Math.floor(minuten / 60);
+  const restMinuten = minuten % 60;
+
+  return restMinuten
+    ? `${stunden} Std. ${restMinuten} Min.`
+    : `${stunden} Std.`;
+}
 
   /**
    * Berechnet verbleibende Zeit bis zu Filmvorführung Beginn in ms.

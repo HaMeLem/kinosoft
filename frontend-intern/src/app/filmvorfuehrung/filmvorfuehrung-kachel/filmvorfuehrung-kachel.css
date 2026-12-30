@@ -10,7 +10,7 @@
   flex-direction: column;
   justify-content: center;
   gap: 0.625rem;
-  overflow: hidden;
+  overflow: visible;
   border: 1px solid #c5d2e5;
   border-radius: 0.25rem;
   background: #f7f8fb;
@@ -92,6 +92,40 @@
   background-color: #f3c0a5;
   color: #843d2c;
   overflow: hidden;
+  cursor: help;
+  overflow: visible;
+}
+
+.unterbrechungs-tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  z-index: 20;
+  width: max-content;
+  max-width: 220px;
+  transform: translateX(-50%);
+  padding: 8px 10px;
+  border-radius: 6px;
+  background-color: #f3c0a5;
+  color: #4b5563;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.unterbrechungs-tooltip strong,
+.unterbrechungs-tooltip span {
+  display: block;
+}
+
+.unterbrechungsblock:hover .unterbrechungs-tooltip,
+.unterbrechungsblock:focus-within .unterbrechungs-tooltip {
+  opacity: 1;
+  visibility: visible;
 }
 
 .kachel-inhalt {

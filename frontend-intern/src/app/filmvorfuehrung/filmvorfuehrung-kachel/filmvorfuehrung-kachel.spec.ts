@@ -88,8 +88,13 @@ describe('FilmvorfuehrungKachel', () => {
   fixture.detectChanges();
 
   const werbeblock = fixture.nativeElement.querySelector('.werbeblock');
+  const werbebeschriftung =
+  fixture.nativeElement.querySelector('.werbebeschriftung');
+
   expect(werbeblock).not.toBeNull();
-  expect(werbeblock.textContent.trim()).toBe('W');
+  expect(werbebeschriftung).not.toBeNull();
+  expect(werbebeschriftung.textContent.trim()).toBe('W');
+  
   //prüft die Farbänderung , ohne Abhängigkeit von der genauer Schreibweise im Browser
   const farbwerte = getComputedStyle(werbeblock).backgroundColor
   .match(/[\d.]+/g)
@@ -211,7 +216,7 @@ it('setzt Beginn und Ende nach dem Start auf tatsächlichen Beginn und berechnet
 
     //expect(component.unterbrechungPositionPx).toBe(40);
     expect(component.unterbrechungsbloecke[0].positionPx).toBe(40)
-    expect(component.breitePx).toBe(40);
+    expect(component.unterbrechungsbloecke[0].breitePx).toBe(40);
     // Sichtbarkeit des Unterbrechungsblocks testen
     fixture.detectChanges();
 
